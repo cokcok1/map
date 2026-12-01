@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Calgary Traffic Cameras",
+  "name": "Calgary Traffic Information",
   "short_name": "Calgary Traffic",
-  "description": "City of Calgary traffic camera map and latest still images.",
+  "description": "Calgary traffic cameras, roadworks, incidents, 3D buildings and optional on-device location.",
   "lang": "en",
   "start_url": "./",
   "scope": "./",

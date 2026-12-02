@@ -117,6 +117,12 @@ footer .mobile-credits{display:none}
 .snow-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px}
 .snow-legend span::before{content:'';display:inline-block;width:16px;border-top:4px solid #1753a0;vertical-align:middle;margin-right:5px}
 .snow-legend span+span::before{border-color:#7537a3}
+#parkingDialog{box-sizing:border-box;width:min(420px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:0;border-radius:14px;padding:14px 16px;color:#17313f}
+#parkingDialog::backdrop{background:#10283166}
+#parkingRates{white-space:pre-line;font-size:14px;line-height:1.5}
+#parkingDialog a{color:#087b78}
+.parking-option::after{content:'';width:20px;border-top:4px solid #176b33}
+.parking-option.loading::after{border-color:#ad4900}
 </style></head><body>
 <header><div><h1>Calgary Traffic Information</h1><p>Cameras, road alerts and your location.</p></div><span class="badge">CALGARY TRAFFIC</span></header>
 <div class="toolbar"><div class="search-wrap"><input id="search" type="search" aria-label="Search camera locations" placeholder="Search road…"><button id="clearSearch" type="button" aria-label="Clear filters and show all cameras" title="Clear filters and show all cameras" hidden>×</button></div><select id="quadrant" aria-label="Filter by quadrant"><option value="">All areas</option><option>NW</option><option>NE</option><option>SW</option><option>SE</option></select><button id="listToggle" type="button" aria-controls="sidebar" aria-expanded="false">Cameras</button><button id="reload" type="button" aria-label="Reset view and reload camera data" title="Reset view and reload camera data"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5"/><path d="M20 12a8 8 0 1 0-2.3 5.7M20 7v5"/></svg></button></div>
@@ -135,10 +141,20 @@ footer .mobile-credits{display:none}
   <p><a href="https://data.calgary.ca/d/4v8s-3kss" target="_blank" rel="noopener noreferrer">City of Calgary Open Data</a></p>
   <p id="snowStatus" role="status"></p>
  </div>
+ <label class="parking-option"><input id="showPaidParking" type="checkbox">Paid street parking</label>
+ <label class="parking-option loading"><input id="showLoadingZones" type="checkbox">Loading zones</label>
+ <p id="parkingStatus" role="status" hidden></p>
  <button id="alertsList" type="button">Alerts</button>
+</dialog><dialog id="parkingDialog" aria-labelledby="parkingTitle">
+ <div class="road-head"><h2 id="parkingTitle"></h2><form method="dialog"><button aria-label="Close parking details">×</button></form></div>
+ <p id="parkingAddress"></p>
+ <ul id="parkingRestrictions"></ul>
+ <div id="parkingRates"></div>
+ <p class="road-note">Follow posted signs. For paid parking, the ParkPlus app or pay machine determines the price.</p>
+ <a href="https://data.calgary.ca/d/45az-7kh9" target="_blank" rel="noopener noreferrer">City of Calgary Open Data</a>
 </dialog><dialog id="roadDialog" aria-labelledby="roadTitle"><div class="road-head"><h2 id="roadTitle">Road alerts</h2><button id="roadClose" aria-label="Close road alerts">×</button></div><p id="roadStatus" role="status"></p><div id="roadContent"></div><p class="road-note">City of Calgary reports may be delayed. Markers indicate reported locations, not exact closure extents. Check dates, daily schedules and on-site signs. Planned works may not be active at every hour.</p><a href="https://maps.calgary.ca/TrafficInformation/" target="_blank" rel="noopener noreferrer">Official traffic map ↗</a></dialog><section id="viewer" hidden aria-label="Selected camera"><div class="viewer-head"><h2 id="cameraTitle"></h2><button id="close" aria-label="Close camera">×</button></div><div class="picture"><img id="photo" alt="" hidden><div id="imageState" role="status">Loading latest image…</div></div><div class="viewer-body"><div class="actions"><button id="refresh">Refresh image</button><a id="original" target="_blank" rel="noopener noreferrer">Open image ↗</a><label class="toggle"><input id="auto" type="checkbox" checked>Auto · 30s</label></div><p id="imageTime" aria-live="polite"></p><p>Latest available still image, not live video. Load time is not capture time. Cameras may be delayed or temporarily offline.</p></div></section></div></main>
 
-<span id="version" aria-label="Version 1.4.3">v1.4.3</span>
+<span id="version" aria-label="Version 1.4.4">v1.4.4</span>
 <script src="./maplibre-gl.js"></script>
 <script>
 'use strict';
@@ -151,7 +167,7 @@ function geo(){return {type:'FeatureCollection',features:filtered.map(c=>({type:
 function filter(){$('clearSearch').hidden=!($('search').value.length||$('quadrant').value);const term=$('search').value.trim().toLowerCase(),area=$('quadrant').value;filtered=cameras.filter(c=>c.name.toLowerCase().includes(term)&&(!area||c.area.includes(area)));$('count').textContent=`${filtered.length} of ${cameras.length} cameras`;const frag=document.createDocumentFragment();for(const c of filtered){const b=document.createElement('button');b.className='camera'+(selected?.url===c.url?' active':'');b.textContent=c.name;const small=document.createElement('small');small.textContent=(c.area||'Calgary')+' · View latest image';b.append(small);b.onclick=()=>openCamera(c);frag.append(b)}if(!filtered.length){const e=document.createElement('p');e.className='empty';e.textContent='No cameras match your search.';frag.append(e)}$('list').replaceChildren(frag);if(mapReady)map.getSource('cameras').setData(geo());if(cameras.length)notify(`${filtered.length} of ${cameras.length} cameras · Tap a camera to view.`)}
 function fit(){if(!map||!filtered.length)return;const b=new maplibregl.LngLatBounds();filtered.forEach(c=>b.extend(c.coordinates));map.fitBounds(b,{padding:55,maxZoom:13,bearing:0,pitch:0,duration:700})}
 function initMap(){if(!window.maplibregl){mapFailure='Map library unavailable.';notify('Map library could not load. Check your connection; the camera list is still available.');return}try{map=new maplibregl.Map({container:'map',attributionControl:false,center:[-114.0719,51.0447],zoom:10,style:{version:8,sources:{osm:{type:'raster',tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],tileSize:256,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>',maxzoom:19}},layers:[{id:'streets',type:'raster',source:'osm'}]}});map.addControl(new maplibregl.NavigationControl({showCompass:false}),'bottom-right');map.on('load',()=>{map.addSource('cameras',{type:'geojson',data:geo(),cluster:true,clusterMaxZoom:13,clusterRadius:38});map.addLayer({id:'clusters',type:'circle',source:'cameras',filter:['has','point_count'],paint:{'circle-color':'#126d72','circle-radius':['step',['get','point_count'],17,10,22,40,27],'circle-stroke-color':'#ffffff','circle-stroke-width':3}});/* Circles cluster nearby cameras; the directory keeps every camera accessible. */
-map.addLayer({id:'camera-dots',type:'circle',source:'cameras',filter:['!', ['has','point_count']],paint:{'circle-color':'#087b78','circle-radius':9,'circle-stroke-width':3,'circle-stroke-color':'#fff'}});map.addLayer({id:'camera-hit',type:'circle',source:'cameras',filter:['!', ['has','point_count']],paint:{'circle-radius':22,'circle-opacity':0}});map.on('click','clusters',async e=>{const f=e.features[0];try{const z=await map.getSource('cameras').getClusterExpansionZoom(f.properties.cluster_id);map.easeTo({center:f.geometry.coordinates,zoom:z})}catch{}});map.on('click','camera-hit',e=>{const c=cameras.find(c=>c.id===e.features[0].properties.id);if(c)openCamera(c)});for(const layer of ['clusters','camera-hit']){map.on('mouseenter',layer,()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave',layer,()=>map.getCanvas().style.cursor='')}mapReady=true;updateCameraLayer();updateSnowLayer();initGeolocation();initBuildings();renderRoadMarkers();map.on('rotate',()=>{$('north').style.setProperty('--bearing',(-map.getBearing())+'deg')});if(!locationHasStarted)fit()});let warned=false;map.on('error',e=>{if(!warned){warned=true;notify('Some map resources could not load. Camera search and images remain available.')}})}catch(e){console.error('Map initialization failed:',e);map=null;mapFailure='Map needs WebGL. Use the camera list, or enable browser hardware acceleration.';notify('Map unavailable on this browser. Select a camera from the list.');$('sidebar').classList.remove('mobile-hidden')}}
+map.addLayer({id:'camera-dots',type:'circle',source:'cameras',filter:['!', ['has','point_count']],paint:{'circle-color':'#087b78','circle-radius':9,'circle-stroke-width':3,'circle-stroke-color':'#fff'}});map.addLayer({id:'camera-hit',type:'circle',source:'cameras',filter:['!', ['has','point_count']],paint:{'circle-radius':22,'circle-opacity':0}});map.on('click','clusters',async e=>{const f=e.features[0];try{const z=await map.getSource('cameras').getClusterExpansionZoom(f.properties.cluster_id);map.easeTo({center:f.geometry.coordinates,zoom:z})}catch{}});map.on('click','camera-hit',e=>{const c=cameras.find(c=>c.id===e.features[0].properties.id);if(c)openCamera(c)});for(const layer of ['clusters','camera-hit']){map.on('mouseenter',layer,()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave',layer,()=>map.getCanvas().style.cursor='')}mapReady=true;updateCameraLayer();updateSnowLayer();initParking();initGeolocation();initBuildings();renderRoadMarkers();map.on('rotate',()=>{$('north').style.setProperty('--bearing',(-map.getBearing())+'deg')});if(!locationHasStarted)fit()});let warned=false;map.on('error',e=>{if(!warned){warned=true;notify('Some map resources could not load. Camera search and images remain available.')}})}catch(e){console.error('Map initialization failed:',e);map=null;mapFailure='Map needs WebGL. Use the camera list, or enable browser hardware acceleration.';notify('Map unavailable on this browser. Select a camera from the list.');$('sidebar').classList.remove('mobile-hidden')}}
 async function load(){if(loadController)loadController.abort();const controller=new AbortController();loadController=controller;$('reload').disabled=true;notify('Loading the complete camera directory…');let timeout=setTimeout(()=>controller.abort(),25000);try{let rows=[],offset=0;while(true){const u=new URL(API);u.searchParams.set('$limit','1000');u.searchParams.set('$offset',offset);u.searchParams.set('$order',':id');const r=await fetch(u,{signal:controller.signal,cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const page=await r.json();if(!Array.isArray(page))throw Error('Unexpected data');rows.push(...page);if(page.length<1000)break;offset+=page.length}const parsed=normalize(rows);if(!parsed.length)throw Error('No camera coordinates');cameras=parsed;try{localStorage.setItem(CACHE,JSON.stringify({rows,saved:Date.now()}))}catch{}filter();if(mapReady&&!locationHasStarted)fit();notify(`${cameras.length} cameras · Tap a camera to view.`)}catch(e){if(controller!==loadController)return;if(!cameras.length){try{const c=JSON.parse(localStorage.getItem(CACHE));cameras=normalize(c.rows);filter();notify(`Saved camera directory from ${new Date(c.saved).toLocaleDateString('en-CA')} · Reload to update.`)}catch{notify('Camera data could not load. Check your connection and press the reload button.');$('count').textContent='Directory unavailable'}}else notify('Directory update failed. Keeping the current camera list.')}finally{clearTimeout(timeout);if(controller===loadController)$('reload').disabled=false}}
 function resetApp(){
  resetGeolocation();
@@ -162,6 +178,9 @@ function resetApp(){
  filter();if(map){map.stop();if(filtered.length)fit();else map.easeTo({center:[-114.0719,51.0447],zoom:10,bearing:0,pitch:0,duration:700});}
  $('showCameras').checked=true;updateCameraLayer();
  $('showSnowRoutes').checked=false;updateSnowLayer();
+ for(const layer of parkingLayers)$(layer.toggle).checked=false;
+ updateParkingLayers();
+ if($('parkingDialog').open)$('parkingDialog').close();
  if($('layersDialog').open)$('layersDialog').close();
  $('showRoadworks').checked=true;$('showIncidents').checked=true;if($('roadDialog').open)$('roadDialog').close();renderRoadMarkers();loadRoadAlerts();return load();
 }
@@ -169,7 +188,7 @@ function openCamera(c){selected=c;$('cameraTitle').textContent=c.name;$('photo')
 function refreshImage(){if(!selected||document.hidden)return;clearTimeout(imageTimer);const id=++requestId;$('photo').hidden=true;$('imageState').hidden=false;$('imageState').textContent='Loading latest image…';$('imageTime').textContent='Requesting latest available still…';const img=new Image();const u=new URL(selected.url);u.searchParams.set('_',Date.now());const finish=(ok)=>{if(id!==requestId)return;clearTimeout(imageTimer);if(ok){$('photo').src=img.src;$('photo').hidden=false;$('imageState').hidden=true;$('imageTime').textContent='Image loaded: '+new Intl.DateTimeFormat('en-CA',{timeZone:'America/Edmonton',hour:'2-digit',minute:'2-digit',second:'2-digit',timeZoneName:'short'}).format(new Date())+' · Calgary time'}else{$('imageState').textContent='Image unavailable. Try Refresh image or Open image.';$('imageTime').textContent='The camera may be offline or the connection may be unavailable.'}};img.onload=()=>finish(true);img.onerror=()=>finish(false);imageTimer=setTimeout(()=>finish(false),15000);img.src=u.href}
 $('north').onclick=()=>{if(map)map.easeTo({bearing:0,duration:500})};
 $('clearSearch').onclick=()=>{$('search').value='';$('quadrant').value='';$('search').blur();$('close').click();filter();fit()};
-$('search').oninput=filter;$('quadrant').onchange=filter;$('reload').onclick=resetApp;$('refresh').onclick=refreshImage;$('close').onclick=()=>{selected=null;++requestId;clearTimeout(imageTimer);$('viewer').hidden=true;filter()};$('listToggle').onclick=()=>{const hidden=$('sidebar').classList.toggle('mobile-hidden');$('listToggle').setAttribute('aria-expanded',String(!hidden))};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('layersDialog').open&&!$('roadDialog').open)$('close').click()});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&selected&&$('auto').checked)refreshImage()});setInterval(()=>{if(selected&&$('auto').checked&&!document.hidden)refreshImage()},30000);
+$('search').oninput=filter;$('quadrant').onchange=filter;$('reload').onclick=resetApp;$('refresh').onclick=refreshImage;$('close').onclick=()=>{selected=null;++requestId;clearTimeout(imageTimer);$('viewer').hidden=true;filter()};$('listToggle').onclick=()=>{const hidden=$('sidebar').classList.toggle('mobile-hidden');$('listToggle').setAttribute('aria-expanded',String(!hidden))};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('layersDialog').open&&!$('roadDialog').open&&!$('parkingDialog').open)$('close').click()});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&selected&&$('auto').checked)refreshImage()});setInterval(()=>{if(selected&&$('auto').checked&&!document.hidden)refreshImage()},30000);
 if('serviceWorker' in navigator&&['https:','http:'].includes(location.protocol)){
  let hasController=!!navigator.serviceWorker.controller;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hasController)location.reload();else hasController=true;});
@@ -310,6 +329,113 @@ $('layersToggle').onclick=()=>$('layersDialog').showModal();
 $('showCameras').onchange=updateCameraLayer;
 $('showSnowRoutes').onchange=updateSnowLayer;
 $('alertsList').addEventListener('click',()=>$('layersDialog').close(),true);
+
+const parkingLayers=[
+ {id:'paid-parking',toggle:'showPaidParking',color:'#176b33'},
+ {id:'loading-zones',toggle:'showLoadingZones',color:'#ad4900'}
+];
+const parkingMinZoom=15;
+const loadingZoneTypes=new Set(['Loading Zone','Access Calgary Loading Zone','Registered Loading Zone']);
+const parkingDataUrl='https://data.calgary.ca/resource/45az-7kh9.geojson?$limit=5000';
+let parkingRequestInProgress=false;
+
+async function updateParkingLayers(){
+ const selectedLayers=parkingLayers.filter(layer=>$(layer.toggle).checked);
+ const status=$('parkingStatus');
+ status.hidden=!selectedLayers.length;
+ status.textContent='Zoom in to street level to see parking segments.';
+ if(!selectedLayers.length) {
+  for(const layer of parkingLayers){
+   if(mapReady&&map.getLayer(layer.id))map.setLayoutProperty(layer.id,'visibility','none');
+  }
+  return;
+ }
+ if(!mapReady){
+  status.textContent='Parking layers require the map to load.';
+  return;
+ }
+ if(map.getLayer(parkingLayers[0].id)){
+  for(const layer of parkingLayers){
+   map.setLayoutProperty(layer.id,'visibility',$(layer.toggle).checked?'visible':'none');
+  }
+  return;
+ }
+ status.textContent='Loading parking and loading zones…';
+ if(parkingRequestInProgress)return;
+ parkingRequestInProgress=true;
+ try{
+  const response=await fetch(parkingDataUrl);
+  if(!response.ok)throw new Error('Parking data unavailable');
+  const data=await response.json();
+  const features=data.features.filter(({geometry,properties:p})=>
+   ['LineString','MultiLineString'].includes(geometry?.type)&&p.status==='Active'&&
+   ((p.zone_type==='Parking Zone'&&p.html_zone_rate)||loadingZoneTypes.has(p.zone_type))
+  );
+  if(!features.length)throw new Error('Parking dataset is empty');
+  map.addSource('street-parking',{type:'geojson',data:{type:'FeatureCollection',features}});
+  for(const layer of parkingLayers){
+   map.addLayer({
+    id:layer.id,type:'line',source:'street-parking',minzoom:parkingMinZoom,
+    filter:layer.id==='paid-parking'?['==',['get','zone_type'],'Parking Zone']:
+     ['in',['get','zone_type'],['literal',[...loadingZoneTypes]]],
+    layout:{visibility:'none','line-cap':'round','line-join':'round'},
+    paint:{'line-color':layer.color,'line-width':['interpolate',['linear'],['zoom'],15,4,19,7]}
+   },'clusters');
+  }
+  updateParkingLayers();
+ }catch{
+  for(const layer of parkingLayers){
+   if(map.getLayer(layer.id))map.removeLayer(layer.id);
+   $(layer.toggle).checked=false;
+  }
+  if(map.getSource('street-parking'))map.removeSource('street-parking');
+  status.hidden=false;
+  status.textContent='Parking data could not load. Turn a parking layer on to retry.';
+ }finally{
+  parkingRequestInProgress=false;
+ }
+}
+
+function showParkingSegment(p){
+ const isPaid=p.zone_type==='Parking Zone';
+ $('parkingTitle').textContent=isPaid?'Paid street parking':p.zone_type;
+ $('parkingAddress').textContent=p.address_desc||'';
+ const items=[
+  ['ParkPlus zone',isPaid?p.permit_zone:null],
+  ['Side of street',({N:'North',S:'South',E:'East',W:'West'})[p.block_side]],
+  ['Applicable hours',p.enforceable_time],
+  ['Maximum stay',Number(p.max_time)>0?Number(p.max_time)+' minutes':null],
+  ['Restricted hours',p.parking_restrict_time],
+  ['No parking',p.no_parking],
+  ['No stopping',p.no_stopping]
+ ];
+ $('parkingRestrictions').replaceChildren();
+ for(const [label,value] of items){
+  if(!value||/^(none|n\/a)$/i.test(value))continue;
+  const item=document.createElement('li');
+  item.textContent=label+': '+value;
+  $('parkingRestrictions').append(item);
+ }
+ // Display the published schedule as plain text.
+ $('parkingRates').textContent=(p.html_zone_rate||'')
+  .replace(/(?:<br\s*\/?\s*>\s*)+/gi,'\n').replace(/<[^>]*>/g,'').trim()
+  ||(isPaid?'Rate unavailable. Check ParkPlus or the pay machine.':'');
+ $('parkingDialog').showModal();
+}
+
+function initParking(){
+ map.on('click',event=>{
+  if(map.getZoom()<parkingMinZoom)return;
+  const layers=parkingLayers.filter(layer=>$(layer.toggle).checked&&map.getLayer(layer.id)).map(layer=>layer.id);
+  if(!layers.length||map.queryRenderedFeatures(event.point,{layers:['camera-hit','clusters']}).length)return;
+  const {x,y}=event.point;
+  const hits=map.queryRenderedFeatures([[x-6,y-6],[x+6,y+6]],{layers});
+  if(hits.length)showParkingSegment(hits[0].properties);
+ });
+ updateParkingLayers();
+}
+
+for(const layer of parkingLayers)$(layer.toggle).onchange=updateParkingLayers;
 
 initMap();load();
 if('ResizeObserver' in window){const mapResizeObserver=new ResizeObserver(()=>{if(map)map.resize()});mapResizeObserver.observe($('map'));const credits=document.querySelector('.map-wrap footer');if(credits){const creditsObserver=new ResizeObserver(()=>{credits.parentElement.style.setProperty('--credits-height',credits.getBoundingClientRect().height+'px')});creditsObserver.observe(credits);}}

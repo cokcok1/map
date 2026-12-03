@@ -1,7 +1,7 @@
 {
   "id": "./",
   "name": "Calgary Traffic Information",
-  "short_name": "Calgary Traffic",
+  "short_name": "Calgary Traffic Information",
   "description": "Calgary traffic cameras, roadworks, incidents, 3D buildings and optional on-device location.",
   "lang": "en",
   "start_url": "./",
@@ -11,19 +11,19 @@
   "theme_color": "#122b38",
   "icons": [
     {
-      "src": "icon-192.png",
+      "src": "cartoon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-512.png",
+      "src": "cartoon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-maskable-512.png",
+      "src": "cartoon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

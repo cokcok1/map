@@ -176,7 +176,7 @@ button.red-light-marker{width:29px;height:32px;min-height:32px;padding:0;border:
  <a href="https://data.calgary.ca/d/45az-7kh9" target="_blank" rel="noopener noreferrer">City of Calgary Open Data</a>
 </dialog><dialog id="roadDialog" aria-labelledby="roadTitle"><div class="road-head"><h2 id="roadTitle">Road alerts</h2><button id="roadClose" aria-label="Close road alerts">×</button></div><p id="roadStatus" role="status"></p><div id="roadContent"></div><p class="road-note">City of Calgary reports may be delayed. Markers indicate reported locations, not exact closure extents. Check dates, daily schedules and on-site signs. Planned works may not be active at every hour.</p><a href="https://maps.calgary.ca/TrafficInformation/" target="_blank" rel="noopener noreferrer">Official traffic map ↗</a></dialog><section id="viewer" hidden aria-label="Selected camera"><div class="viewer-head"><h2 id="cameraTitle"></h2><button id="close" aria-label="Close camera">×</button></div><div class="picture"><img id="photo" alt="" hidden><div id="imageState" role="status">Loading latest image…</div></div><div class="viewer-body"><div class="actions"><button id="refresh">Refresh image</button><a id="original" target="_blank" rel="noopener noreferrer">Open image ↗</a><label class="toggle"><input id="auto" type="checkbox" checked>Auto · 30s</label></div><p id="imageTime" aria-live="polite"></p><p>Latest available still image, not live video. Load time is not capture time. Cameras may be delayed or temporarily offline.</p></div></section></div></main>
 
-<span id="version" aria-label="Version 1.4.8 cartoon">v1.4.8c</span>
+<span id="version" aria-label="Version 1.4.9 cartoon">v1.4.9c</span>
 <script src="./maplibre-gl.js"></script>
 <script>
 'use strict';
@@ -408,6 +408,52 @@ function updateDrivingLocation(position){
  orientToDrivingHeading(coords);
 }
 
+// Keep the display awake only during a visible GPS session.
+let gpsActive=false;
+let pageActive=true;
+let screenLock=null;
+let requestingScreenLock=false;
+
+function wantsScreenLock(){
+ return gpsActive&&pageActive&&document.visibilityState==='visible';
+}
+
+async function syncScreenLock(){
+ if(!wantsScreenLock()){
+  const previous=screenLock;
+  screenLock=null;
+  if(previous)await previous.release().catch(()=>{});
+  return;
+ }
+ if(!navigator.wakeLock||requestingScreenLock||screenLock&&!screenLock.released)return;
+ requestingScreenLock=true;
+ try{
+  const lock=await navigator.wakeLock.request('screen');
+  if(!wantsScreenLock()){
+   lock.release().catch(()=>{});
+   return;
+  }
+  screenLock=lock;
+  lock.addEventListener('release',()=>{
+   if(screenLock===lock)screenLock=null;
+  },{once:true});
+ }catch(error){
+  console.info('Screen wake lock unavailable:',error.name);
+ }finally{
+  requestingScreenLock=false;
+ }
+}
+
+document.addEventListener('visibilitychange',syncScreenLock);
+window.addEventListener('pagehide',()=>{
+ pageActive=false;
+ syncScreenLock();
+});
+window.addEventListener('pageshow',()=>{
+ pageActive=true;
+ syncScreenLock();
+});
+
 function initGeolocation(){
  if(!mapReady)return;
  geolocateControl=new maplibregl.GeolocateControl({
@@ -418,6 +464,8 @@ function initGeolocation(){
  geolocateControl.on('trackuserlocationstart',()=>{
   locationHasStarted=true;
   followingLocation=true;
+  gpsActive=true;
+  syncScreenLock();
   setDrivingOrientation(true);
  });
  geolocateControl.on('trackuserlocationend',()=>{
@@ -430,11 +478,14 @@ function initGeolocation(){
  });
  geolocateControl.on('geolocate',updateDrivingLocation);
  geolocateControl.on('error',event=>{
+  if(event.code===1)clearDrivingLocation();
   const message=event.code===1?'Location permission denied. Enable location access for this website to try again.':event.code===3?'Location request timed out. Tap the location button to try again.':'Location unavailable. Check device Location Services and try again.';
   notify(message);
  });
 }
 function clearDrivingLocation(){
+ gpsActive=false;
+ syncScreenLock();
  followingLocation=false;
  drivingHeading=courseAnchor=lastLocation=null;
  mapWrap.classList.remove('has-driving-heading');

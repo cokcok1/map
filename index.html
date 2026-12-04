@@ -261,7 +261,7 @@ main.layout,.map-wrap{display:block;position:relative;width:100%;height:100%;min
  <a href="https://data.calgary.ca/d/45az-7kh9" target="_blank" rel="noopener noreferrer">City of Calgary Open Data</a>
 </dialog><dialog id="roadDialog" aria-labelledby="roadTitle"><div class="road-head"><h2 id="roadTitle">Road alerts</h2><button id="roadClose" aria-label="Close road alerts">×</button></div><p id="roadStatus" role="status"></p><div id="roadContent"></div><p class="road-note">City of Calgary reports may be delayed. Markers indicate reported locations, not exact closure extents. Check dates, daily schedules and on-site signs. Planned works may not be active at every hour.</p><a href="https://maps.calgary.ca/TrafficInformation/" target="_blank" rel="noopener noreferrer">Official traffic map ↗</a></dialog><section id="viewer" hidden aria-label="Selected camera"><div class="viewer-head"><h2 id="cameraTitle"></h2><button id="close" aria-label="Close camera">×</button></div><div class="picture"><img id="photo" alt="" hidden><div id="imageState" role="status">Loading latest image…</div></div><div class="viewer-body"><div class="actions"><button id="refresh">Refresh image</button><a id="original" target="_blank" rel="noopener noreferrer">Open image ↗</a><label class="toggle"><input id="auto" type="checkbox" checked>Auto · 30s</label></div><p id="imageTime" aria-live="polite"></p><p>Latest available still image, not live video. Load time is not capture time. Cameras may be delayed or temporarily offline.</p></div></section></div></main>
 
-<span id="version" aria-label="Version 1.5.3">v1.5.3</span>
+<span id="version" aria-label="Version 1.5.4">v1.5.4</span>
 <script src="./maplibre-gl.js"></script>
 <script>
 'use strict';
@@ -303,14 +303,13 @@ function cartoonMapStyle(){
  line('streams','waterway','#5ac4db',width(8,1,13,3,17,6),null,8);
  area('lakes','water','#80deed',null,'#3ea5c1');
  line('shore','water','#439ab3',width(8,0.6,15,1.6));
- area('rooftops','building','#f3bd99',null,'#bc8976',14);
- // In 3D, reuse building geometry already delivered by the global basemap.
+ // One building layer serves both the overhead and tilted views.
  add('cartoon-buildings-3d','fill-extrusion','building',{
   'fill-extrusion-color':'#f3bd99',
   'fill-extrusion-height':['coalesce',['get','render_height'],8],
   'fill-extrusion-base':['coalesce',['get','render_min_height'],0],
   'fill-extrusion-opacity':0.85
- },null,15,{visibility:'none'});
+ },null,14);
  line('rail','transportation','#ac9c9a',width(10,0.6,16,3),byClass('rail','transit'),10);
  line('trails','transportation','#dbad83',width(13,0.6,17,2),byClass('path','track'),13);
 
@@ -387,7 +386,6 @@ function selectBaseStyle(cartoon){
  }
  map.setLayoutProperty('streets','visibility',cartoon?'none':'visible');
  if(map.getLayer('city-buildings'))loadBuildings();
- else updateBuildingVisibility();
 }
 $('mapStyles').onchange=()=>{
  const cartoon=$('style2').checked;
@@ -462,10 +460,6 @@ function updateBuildingVisibility(){
  if(!mapReady)return;
  if(map.getLayer('city-buildings')){
   map.setLayoutProperty('city-buildings','visibility',buildingModeVisible()?'visible':'none');
- }
- if(map.getLayer('cartoon-buildings-3d')){
-  const show=$('style2').checked&&$('mapMode').value==='3d';
-  map.setLayoutProperty('cartoon-buildings-3d','visibility',show?'visible':'none');
  }
 }
 function initBuildings(){

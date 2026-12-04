@@ -143,29 +143,87 @@ button.red-light-marker{width:29px;height:32px;min-height:32px;padding:0;border:
 #mapStyles{display:flex;gap:8px;margin:8px 0 10px}
 #mapStyles label{flex:1;justify-content:center;border:1px solid #cbd9dc;border-radius:12px;cursor:pointer}
 #mapStyles label:has(:checked){border-color:#087b78;background:#e5f5f4;color:#075652}
-#map .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group{display:flex;flex-direction:column;gap:8px;width:44px;border:0;box-shadow:none;background:transparent}
-#map .maplibregl-ctrl-group button{width:44px;height:44px;min-height:44px;overflow:hidden;border:1px solid #d6dce0;border-radius:50%;background-color:#fff;box-shadow:0 1px 5px #17313f26}
-#map .maplibregl-ctrl-group button:hover{background-color:#edf6f5}
-#map .maplibregl-ctrl-group button:focus-visible{outline:3px solid #eeaa38;outline-offset:2px}
 #mapCredits summary{background:transparent;box-shadow:none;font-size:0}
 #mapCredits summary::before{content:'i';display:grid;place-items:center;width:16px;height:16px;border:5px solid white;border-radius:50%;background:#132c39;color:white;font:800 13px/1 system-ui;box-shadow:0 1px 4px #17313f55}
 #mapCredits[open] summary{background:transparent}
 #mapCredits[open] summary::before{box-shadow:0 0 0 2px #087b78}
 .map-attribution{right:calc(10px + env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom) + 6px);align-items:center;gap:0}
-#map .maplibregl-ctrl-bottom-right{bottom:calc(env(safe-area-inset-bottom) + 45px)}
-@media(orientation:landscape) and (max-height:360px){
- #map .maplibregl-ctrl-bottom-right{display:flex;align-items:flex-end}
- #map .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group{flex-direction:row;width:auto}
+/* Float the search and controls above the full-screen map. */
+body{display:block}
+main.layout,.map-wrap{display:block;position:relative;width:100%;height:100%;min-height:0}
+.map-wrap{
+ --panel-top:calc(10px + env(safe-area-inset-top));
+ --panel-left:calc(10px + env(safe-area-inset-left));
+ --panel-right:calc(10px + env(safe-area-inset-right));
+}
+.search-panel{
+ position:absolute;z-index:4;top:var(--panel-top);left:var(--panel-left);
+ width:min(350px, calc(100% - var(--panel-left) - var(--panel-right) - 54px));
+ display:flex;flex-direction:column;max-height:calc(100% - var(--panel-top) - env(safe-area-inset-bottom) - 48px);
+ padding:10px;gap:7px;border:1px solid #fff;border-radius:15px;
+ background:#ffffffF2;box-shadow:0 2px 12px #17313f24;
+}
+.search-panel header{display:block;padding:0;background:none;color:inherit}
+.search-panel h1{max-width:none;font-size:clamp(16px, 4.6vw, 21px);line-height:1.15}
+.search-panel .toolbar{
+ display:grid;grid-template-columns:minmax(0,1fr) auto 44px;
+ gap:6px;padding:0;border:0;
+}
+.search-panel .search-wrap{grid-area:1 / 1 / 2 / -1;width:100%}
+.search-panel #search{background:#f2f7f8}
+.search-panel #quadrant{grid-area:2 / 1;font-size:13px;width:100%}
+.search-panel #listToggle{grid-area:2 / 2;display:block;width:auto;font-size:13px;padding:0 8px}
+.search-panel #reload{grid-area:2 / 3}
+.search-panel #sidebar{
+ position:static;inset:auto;width:100%;height:auto;min-height:0;
+ padding:0;border:0;border-radius:10px;box-shadow:none;overflow:hidden;
+}
+.search-panel #sidebar.mobile-hidden{display:none}
+.search-panel .list-head{padding:8px;font-size:11px}
+.search-panel #list{min-height:0;overscroll-behavior:contain}
+.map-control-stack{
+ position:absolute;z-index:3;top:var(--panel-top);right:var(--panel-right);
+ display:flex;flex-direction:column;gap:7px;
+}
+.map-control-stack #north,.map-control-stack #mapMode,.map-control-stack #layersToggle{position:relative;inset:auto}
+.map-control-stack > div:empty{display:none}
+.map-control-stack .maplibregl-ctrl-group{
+ margin:0;display:flex;flex-direction:column;gap:7px;
+ width:44px;border:0;box-shadow:none;background:transparent;
+}
+.map-control-stack .maplibregl-ctrl-group button{
+ width:44px;height:44px;min-height:44px;overflow:hidden;
+ border:1px solid #d6dce0;border-radius:50%;background-color:#fff;
+ box-shadow:0 1px 5px #17313f26;
+}
+.map-control-stack .maplibregl-ctrl-group button:hover{background-color:#edf6f5}
+.map-control-stack .maplibregl-ctrl-group button:focus-visible{outline:3px solid #eeaa38;outline-offset:2px}
+#viewer{top:var(--panel-top);right:calc(var(--panel-right) + 54px);max-height:calc(100% - var(--panel-top) - env(safe-area-inset-bottom) - 20px)}
+@media(max-width:720px){
+ #viewer{top:auto;bottom:calc(48px + env(safe-area-inset-bottom));right:calc(var(--panel-right) + 54px);width:calc(100% - var(--panel-left) - var(--panel-right) - 54px)}
+}
+@media(max-height:390px){
+ .map-control-stack,.map-control-stack .maplibregl-ctrl-group{gap:3px}
 }
 </style></head><body>
-<header><div><h1>Calgary Traffic Information</h1><p>Cameras, road alerts and your location.</p></div><span class="badge">CALGARY TRAFFIC</span></header>
+<main class="layout"><div class="map-wrap"><div id="map" aria-label="Map of Calgary traffic cameras"></div>
+<section class="search-panel" aria-labelledby="app-title">
+<header><h1 id="app-title">Calgary Traffic Information</h1></header>
 <div class="toolbar"><div class="search-wrap"><input id="search" type="search" aria-label="Search camera locations" placeholder="Search road…"><button id="clearSearch" type="button" aria-label="Clear filters and show all cameras" title="Clear filters and show all cameras" hidden>×</button></div><select id="quadrant" aria-label="Filter by quadrant"><option value="">All areas</option><option>NW</option><option>NE</option><option>SW</option><option>SE</option></select><button id="listToggle" type="button" aria-controls="sidebar" aria-expanded="false">Cameras</button><button id="reload" type="button" aria-label="Reset view and reload camera data" title="Reset view and reload camera data"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5"/><path d="M20 12a8 8 0 1 0-2.3 5.7M20 7v5"/></svg></button></div>
-<main class="layout"><aside id="sidebar" class="mobile-hidden"><div class="list-head" id="count" role="status">Loading camera directory…</div><div id="list"></div></aside><div class="map-wrap"><div id="map" aria-label="Map of Calgary traffic cameras"></div><button id="mapMode" type="button" value="2d" aria-label="Switch to 3D buildings" aria-pressed="false" title="Switch to 3D buildings" disabled>3D</button><button id="north" type="button" title="Reset to north" aria-label="Reset map to north"><span class="dial" aria-hidden="true"><b>N</b></span></button><div id="mapInfoStack"><div id="notice" role="status">Connecting to City of Calgary open data…</div></div>
+<aside id="sidebar" class="mobile-hidden"><div class="list-head" id="count" role="status">Loading camera directory…</div><div id="list"></div></aside>
+</section>
+<div class="map-control-stack" role="group" aria-label="Map controls">
+<button id="north" type="button" title="Reset to north" aria-label="Reset map to north"><span class="dial" aria-hidden="true"><b>N</b></span></button>
+<div id="zoomControls"></div>
+<div id="locationControl"></div>
+<button id="mapMode" type="button" value="2d" aria-label="Switch to 3D buildings" aria-pressed="false" title="Switch to 3D buildings" disabled>3D</button>
+<button id="layersToggle" type="button" aria-label="Map layers" aria-haspopup="dialog" title="Map layers"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/></svg></button>
+</div>
+<div id="mapInfoStack"><div id="notice" role="status">Connecting to City of Calgary open data…</div></div>
 <div class="map-attribution">
  <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>
  <details id="mapCredits"><summary aria-label="Map and data sources" title="Map and data sources">ⓘ</summary><div class="credit-panel">Camera data &amp; images: <a href="https://data.calgary.ca/Transportation-Transit/Traffic-Cameras/k7p9-kppz/about_data" target="_blank" rel="noopener noreferrer">City of Calgary Open Data</a> · <a href="https://www.calgary.ca/roads/conditions/traffic-cameras.html" target="_blank" rel="noopener noreferrer">Official cameras</a> · Map: <span id="cartoonSources" hidden><a href="https://openfreemap.org/" target="_blank" rel="noopener noreferrer">OpenFreeMap</a> · © <a href="https://openmaptiles.org/" target="_blank" rel="noopener noreferrer">OpenMapTiles</a> · </span>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> · Internet required.</div></details>
 </div>
-<button id="layersToggle" type="button" aria-label="Map layers" aria-haspopup="dialog" title="Map layers"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/></svg></button>
 <dialog id="layersDialog" aria-labelledby="layersTitle">
  <div class="road-head"><h2 id="layersTitle">Map layers</h2><form method="dialog"><button aria-label="Close map layers">×</button></form></div>
  <div id="mapStyles" role="radiogroup" aria-label="Map style">
@@ -197,7 +255,7 @@ button.red-light-marker{width:29px;height:32px;min-height:32px;padding:0;border:
  <a href="https://data.calgary.ca/d/45az-7kh9" target="_blank" rel="noopener noreferrer">City of Calgary Open Data</a>
 </dialog><dialog id="roadDialog" aria-labelledby="roadTitle"><div class="road-head"><h2 id="roadTitle">Road alerts</h2><button id="roadClose" aria-label="Close road alerts">×</button></div><p id="roadStatus" role="status"></p><div id="roadContent"></div><p class="road-note">City of Calgary reports may be delayed. Markers indicate reported locations, not exact closure extents. Check dates, daily schedules and on-site signs. Planned works may not be active at every hour.</p><a href="https://maps.calgary.ca/TrafficInformation/" target="_blank" rel="noopener noreferrer">Official traffic map ↗</a></dialog><section id="viewer" hidden aria-label="Selected camera"><div class="viewer-head"><h2 id="cameraTitle"></h2><button id="close" aria-label="Close camera">×</button></div><div class="picture"><img id="photo" alt="" hidden><div id="imageState" role="status">Loading latest image…</div></div><div class="viewer-body"><div class="actions"><button id="refresh">Refresh image</button><a id="original" target="_blank" rel="noopener noreferrer">Open image ↗</a><label class="toggle"><input id="auto" type="checkbox" checked>Auto · 30s</label></div><p id="imageTime" aria-live="polite"></p><p>Latest available still image, not live video. Load time is not capture time. Cameras may be delayed or temporarily offline.</p></div></section></div></main>
 
-<span id="version" aria-label="Version 1.5.0">v1.5.0</span>
+<span id="version" aria-label="Version 1.5.1">v1.5.1</span>
 <script src="./maplibre-gl.js"></script>
 <script>
 'use strict';
@@ -308,7 +366,7 @@ function selectBaseStyle(cartoon){
 $('mapStyles').onchange=()=>selectBaseStyle($('style2').checked);
 selectBaseStyle(startWithCartoon);
 
-function initMap(){if(!window.maplibregl){mapFailure='Map library unavailable.';notify('Map library could not load. Check your connection; the camera list is still available.');return}try{map=new maplibregl.Map({container:'map',attributionControl:false,center:[-114.0719,51.0447],zoom:10,style:standardBase});map.addControl(new maplibregl.NavigationControl({showCompass:false}),'bottom-right');map.on('load',()=>{map.addSource('cameras',{type:'geojson',data:geo(),cluster:true,clusterMaxZoom:13,clusterRadius:38});map.addLayer({id:'clusters',type:'circle',source:'cameras',filter:['has','point_count'],paint:{'circle-color':'#126d72','circle-radius':['step',['get','point_count'],17,10,22,40,27],'circle-stroke-color':'#ffffff','circle-stroke-width':3}});/* Circles cluster nearby cameras; the directory keeps every camera accessible. */
+function initMap(){if(!window.maplibregl){mapFailure='Map library unavailable.';notify('Map library could not load. Check your connection; the camera list is still available.');return}try{map=new maplibregl.Map({container:'map',attributionControl:false,center:[-114.0719,51.0447],zoom:10,style:standardBase});map.addControl(new maplibregl.NavigationControl({showCompass:false}));$('zoomControls').append($('map').querySelector('.maplibregl-ctrl-zoom-in').parentElement);map.on('load',()=>{map.addSource('cameras',{type:'geojson',data:geo(),cluster:true,clusterMaxZoom:13,clusterRadius:38});map.addLayer({id:'clusters',type:'circle',source:'cameras',filter:['has','point_count'],paint:{'circle-color':'#126d72','circle-radius':['step',['get','point_count'],17,10,22,40,27],'circle-stroke-color':'#ffffff','circle-stroke-width':3}});/* Circles cluster nearby cameras; the directory keeps every camera accessible. */
 map.addLayer({id:'camera-dots',type:'circle',source:'cameras',filter:['!', ['has','point_count']],paint:{'circle-color':'#087b78','circle-radius':9,'circle-stroke-width':3,'circle-stroke-color':'#fff'}});map.addLayer({id:'camera-hit',type:'circle',source:'cameras',filter:['!', ['has','point_count']],paint:{'circle-radius':22,'circle-opacity':0}});map.on('click','clusters',async e=>{const f=e.features[0];try{const z=await map.getSource('cameras').getClusterExpansionZoom(f.properties.cluster_id);map.easeTo({center:f.geometry.coordinates,zoom:z})}catch{}});map.on('click','camera-hit',e=>{const c=cameras.find(c=>c.id===e.features[0].properties.id);if(c)openCamera(c)});for(const layer of ['clusters','camera-hit']){map.on('mouseenter',layer,()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave',layer,()=>map.getCanvas().style.cursor='')}mapReady=true;selectBaseStyle($('style2').checked);updateRedLights();updateCameraLayer();updateSnowLayer();initParking();initGeolocation();initBuildings();renderRoadMarkers();map.on('rotate',()=>{updateCarRotation();$('north').style.setProperty('--bearing',(-map.getBearing())+'deg')});if(!locationHasStarted)fit()});let warned=false;map.on('error',e=>{if(!warned){warned=true;notify('Some map resources could not load. Camera search and images remain available.')}})}catch(e){console.error('Map initialization failed:',e);map=null;mapFailure='Map needs WebGL. Use the camera list, or enable browser hardware acceleration.';notify('Map unavailable on this browser. Select a camera from the list.');$('sidebar').classList.remove('mobile-hidden')}}
 async function load(){if(loadController)loadController.abort();const controller=new AbortController();loadController=controller;$('reload').disabled=true;notify('Loading the complete camera directory…');let timeout=setTimeout(()=>controller.abort(),25000);try{let rows=[],offset=0;while(true){const u=new URL(API);u.searchParams.set('$limit','1000');u.searchParams.set('$offset',offset);u.searchParams.set('$order',':id');const r=await fetch(u,{signal:controller.signal,cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const page=await r.json();if(!Array.isArray(page))throw Error('Unexpected data');rows.push(...page);if(page.length<1000)break;offset+=page.length}const parsed=normalize(rows);if(!parsed.length)throw Error('No camera coordinates');cameras=parsed;try{localStorage.setItem(CACHE,JSON.stringify({rows,saved:Date.now()}))}catch{}filter();if(mapReady&&!locationHasStarted)fit();notify('')}catch(e){if(controller!==loadController)return;if(!cameras.length){try{const c=JSON.parse(localStorage.getItem(CACHE));cameras=normalize(c.rows);filter();notify(`Saved camera directory from ${new Date(c.saved).toLocaleDateString('en-CA')} · Reload to update.`)}catch{notify('Camera data could not load. Check your connection and press the reload button.');$('count').textContent='Directory unavailable'}}else notify('Directory update failed. Keeping the current camera list.')}finally{clearTimeout(timeout);if(controller===loadController)$('reload').disabled=false}}
 function resetApp(){
@@ -506,7 +564,8 @@ function initGeolocation(){
   positionOptions:{enableHighAccuracy:true,timeout:15000,maximumAge:10000},
   fitBoundsOptions:{maxZoom:16},trackUserLocation:true,showUserLocation:true,showAccuracyCircle:true
  });
- map.addControl(geolocateControl,'bottom-right');
+ map.addControl(geolocateControl,'top-right');
+ $('locationControl').append($('map').querySelector('.maplibregl-ctrl-top-right').lastElementChild);
  geolocateControl.on('trackuserlocationstart',()=>{
   locationHasStarted=true;
   followingLocation=true;

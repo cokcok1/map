@@ -209,6 +209,15 @@ main.layout,.map-wrap{display:block;position:relative;width:100%;height:100%;min
 @media(max-height:350px){
  .map-control-stack-bottom,.map-control-stack-bottom .maplibregl-ctrl-group{flex-direction:row;width:auto}
 }
+#mapStyles{gap:5px}
+#mapStyles label{min-width:0;font-size:14px;gap:5px;white-space:nowrap}
+#mapStyles input{width:15px;height:15px}
+#map.mini-focus .maplibregl-canvas-container::after{
+ content:'';position:absolute;inset:0;pointer-events:none;
+ -webkit-backdrop-filter:blur(1.6px);backdrop-filter:blur(1.6px);
+ -webkit-mask-image:linear-gradient(black,transparent 18%,transparent 86%,black);
+ mask-image:linear-gradient(black,transparent 18%,transparent 86%,black);
+}
 </style></head><body>
 <main class="layout"><div class="map-wrap"><div id="map" aria-label="Map of Calgary traffic cameras"></div>
 <section class="search-panel" aria-labelledby="app-title">
@@ -228,13 +237,14 @@ main.layout,.map-wrap{display:block;position:relative;width:100%;height:100%;min
 <div id="mapInfoStack"><div id="notice" role="status">Connecting to City of Calgary open data…</div></div>
 <div class="map-attribution">
  <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>
- <details id="mapCredits"><summary aria-label="Map and data sources" title="Map and data sources">ⓘ</summary><div class="credit-panel">Camera data &amp; images: <a href="https://data.calgary.ca/Transportation-Transit/Traffic-Cameras/k7p9-kppz/about_data" target="_blank" rel="noopener noreferrer">City of Calgary Open Data</a> · <a href="https://www.calgary.ca/roads/conditions/traffic-cameras.html" target="_blank" rel="noopener noreferrer">Official cameras</a> · Map: <span id="cartoonSources" hidden><a href="https://openfreemap.org/" target="_blank" rel="noopener noreferrer">OpenFreeMap</a> · © <a href="https://openmaptiles.org/" target="_blank" rel="noopener noreferrer">OpenMapTiles</a> · </span>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> · Internet required.</div></details>
+ <details id="mapCredits"><summary aria-label="Map and data sources" title="Map and data sources">ⓘ</summary><div class="credit-panel">Camera data &amp; images: <a href="https://data.calgary.ca/Transportation-Transit/Traffic-Cameras/k7p9-kppz/about_data" target="_blank" rel="noopener noreferrer">City of Calgary Open Data</a> · <a href="https://www.calgary.ca/roads/conditions/traffic-cameras.html" target="_blank" rel="noopener noreferrer">Official cameras</a> · Map: <span id="terrainCredits" hidden><a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener noreferrer">Terrain Tiles · Mapzen</a> · </span><span id="cartoonSources" hidden><a href="https://openfreemap.org/" target="_blank" rel="noopener noreferrer">OpenFreeMap</a> · © <a href="https://openmaptiles.org/" target="_blank" rel="noopener noreferrer">OpenMapTiles</a> · </span>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> · Internet required.</div></details>
 </div>
 <dialog id="layersDialog" aria-labelledby="layersTitle">
  <div class="road-head"><h2 id="layersTitle">Map layers</h2><form method="dialog"><button aria-label="Close map layers">×</button></form></div>
  <div id="mapStyles" role="radiogroup" aria-label="Map style">
   <label><input type="radio" name="baseStyle" id="style1" value="1" checked>Style 1</label>
   <label><input type="radio" name="baseStyle" id="style2" value="2">Style 2</label>
+  <label><input type="radio" name="baseStyle" id="style3" value="3">Style 3</label>
  </div>
  <label><input id="showCameras" type="checkbox" checked>Cameras</label>
  <label><input id="showRoadworks" type="checkbox" checked>Roadworks and closures</label>
@@ -261,7 +271,7 @@ main.layout,.map-wrap{display:block;position:relative;width:100%;height:100%;min
  <a href="https://data.calgary.ca/d/45az-7kh9" target="_blank" rel="noopener noreferrer">City of Calgary Open Data</a>
 </dialog><dialog id="roadDialog" aria-labelledby="roadTitle"><div class="road-head"><h2 id="roadTitle">Road alerts</h2><button id="roadClose" aria-label="Close road alerts">×</button></div><p id="roadStatus" role="status"></p><div id="roadContent"></div><p class="road-note">City of Calgary reports may be delayed. Markers indicate reported locations, not exact closure extents. Check dates, daily schedules and on-site signs. Planned works may not be active at every hour.</p><a href="https://maps.calgary.ca/TrafficInformation/" target="_blank" rel="noopener noreferrer">Official traffic map ↗</a></dialog><section id="viewer" hidden aria-label="Selected camera"><div class="viewer-head"><h2 id="cameraTitle"></h2><button id="close" aria-label="Close camera">×</button></div><div class="picture"><img id="photo" alt="" hidden><div id="imageState" role="status">Loading latest image…</div></div><div class="viewer-body"><div class="actions"><button id="refresh">Refresh image</button><a id="original" target="_blank" rel="noopener noreferrer">Open image ↗</a><label class="toggle"><input id="auto" type="checkbox" checked>Auto · 30s</label></div><p id="imageTime" aria-live="polite"></p><p>Latest available still image, not live video. Load time is not capture time. Cameras may be delayed or temporarily offline.</p></div></section></div></main>
 
-<span id="version" aria-label="Version 1.5.5">v1.5.5</span>
+<span id="version" aria-label="Version 1.6.0">v1.6.0</span>
 <script src="./maplibre-gl.js"></script>
 <script>
 'use strict';
@@ -365,37 +375,157 @@ function readMapPreference(key){
 function saveMapPreference(key,value){
  try{localStorage.setItem(key,value)}catch{}
 }
-const requestedStyle=new URLSearchParams(location.search).get('style');
-const savedStyle=readMapPreference(MAP_STYLE_KEY);
-const startWithCartoon=(requestedStyle==='1'||requestedStyle==='2'?requestedStyle:savedStyle)==='2';
-$('mapMode').value=readMapPreference(MAP_MODE_KEY)==='3d'?'3d':'2d';
-
-function selectBaseStyle(cartoon){
- $('style1').checked=!cartoon;
- $('style2').checked=cartoon;
- $('cartoonSources').hidden=!cartoon;
- if(!mapReady)return;
- if(cartoon&&!map.getSource('city')){
-  map.addSource('city',cartoonBase.sources.city);
-  for(const layer of cartoonBase.layers)map.addLayer(layer,'streets');
- }
- if(map.getSource('city')){
-  for(const layer of cartoonBase.layers){
-   map.setLayoutProperty(layer.id,'visibility',cartoon?'visible':'none');
+// Style 3 reuses the vector tiles, with a separate palette and lighting.
+function miniatureLayers(){
+ const colours={
+  paper:'#b6cb80',neighbourhoods:'#c4c29c',shops:'#c4b19a',workshops:'#adb4b0',
+  schools:'#ded19a',fields:'#b3cf64',parkland:'#75af46',greens:'#81b842',
+  woodland:'#367d46',streams:'#1c91b8',lakes:'#087fae',shore:'#57c8d2',
+  rail:'#726960',trails:'#e8cf94',lanes:'#e6ddc8',local:'#fff4d8',
+  collector:'#fff9d6',avenue:'#ffe498',highway:'#ffce64',
+  'lanes-border':'#908c70','local-border':'#9d977e','collector-border':'#776d51',
+  'avenue-border':'#8d6943','highway-border':'#98612e'
+ };
+ const layers=[];
+ for(const template of cartoonBase.layers){
+  const {id,type}=template;
+  const layer={...template,id:'mini-'+id,paint:{...template.paint},layout:{...template.layout}};
+  if(colours[id])layer.paint[type+'-color']=colours[id];
+  if(type==='symbol'){
+   const road=layer.layout['symbol-placement']==='line';
+   layer.paint['text-color']=road?'#39372f':'#ffffff';
+   layer.paint['text-halo-color']=road?'#fffbe5':'#163c38';
+   layer.paint['text-halo-width']=road?1.5:2;
+  }
+  if(type==='fill-extrusion'){
+   const height=['coalesce',['get','render_height'],8];
+   layer.minzoom=13;
+   layer.paint['fill-extrusion-color']=['step',height,
+    '#e2b687',7,'#eddbbb',13,'#f4e8d1',22,'#c4ced0',36,'#91adbe',
+    60,'#e3e5d9',95,'#6799b4',150,'#406e89',205,'#76a8bb'];
+   layer.paint['fill-extrusion-opacity']=0.97;
+   layer.paint['fill-extrusion-vertical-gradient']=true;
+   layer.paint['fill-extrusion-height']=['interpolate',['linear'],['zoom'],
+    13,['*',height,1.35],16,height];
+  }
+  layers.push(layer);
+  if(id==='woodland'){
+   layers.push({
+    id:'mini-canopy',type:'fill',source:'city','source-layer':'landcover',
+    filter:template.filter,minzoom:11,paint:{'fill-pattern':'mini-trees','fill-opacity':0.7}
+   });
   }
  }
- map.setLayoutProperty('streets','visibility',cartoon?'none':'visible');
- if(map.getLayer('city-buildings'))loadBuildings();
+ return layers;
 }
-$('mapStyles').onchange=()=>{
- const cartoon=$('style2').checked;
- selectBaseStyle(cartoon);
- saveMapPreference(MAP_STYLE_KEY,cartoon?'2':'1');
+
+// Seamless canopy texture, confined to mapped woodland below roads and labels.
+function addCanopy(){
+ const canvas=document.createElement('canvas');
+ canvas.width=canvas.height=128;
+ const ctx=canvas.getContext('2d');
+ let seed=143;
+ const random=()=>((seed=seed*16807%2147483647)/2147483647);
+ for(let i=0;i<130;i++){
+  const x=random()*128,y=random()*128,r=2.5+random()*5;
+  const colour=['#99bf4b','#59973a','#69ac4a','#a1bc5a'][i%4];
+  for(const dx of [-128,0,128])for(const dy of [-128,0,128]){
+   const a=x+dx,b=y+dy;
+   if(a< -10||b< -10||a>138||b>138)continue;
+   ctx.fillStyle='#103c2c77';
+   ctx.beginPath();ctx.ellipse(a+2,b+2,r,r*0.85,0,0,2*Math.PI);ctx.fill();
+   const light=ctx.createRadialGradient(a-r/3,b-r/3,0,a,b,r);
+   light.addColorStop(0,colour);light.addColorStop(1,'#1c623a');
+   ctx.fillStyle=light;
+   ctx.beginPath();ctx.arc(a,b,r,0,2*Math.PI);ctx.fill();
+  }
+ }
+ map.addImage('mini-trees',ctx.getImageData(0,0,128,128),{pixelRatio:2});
+}
+const miniatureBase=miniatureLayers();
+const vectorStyles={'2':cartoonBase.layers,'3':miniatureBase};
+let previousLight;
+function setMiniatureScene(enabled){
+ if(enabled){
+  if(!map.getSource('relief')){
+   map.addSource('relief',{type:'raster-dem',encoding:'terrarium',tileSize:256,maxzoom:12,
+    tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png']});
+  }
+  previousLight=map.getLight();
+  map.setLight({anchor:'viewport',position:[1.3,210,39],color:'#fff5dd',intensity:0.46});
+  map.setSky({'sky-color':'#58b4ee','horizon-color':'#f8fbec','fog-color':'#d3e9ee',
+   'sky-horizon-blend':0.55,'horizon-fog-blend':0.45,'fog-ground-blend':0.15});
+  if(!map.getLayer('mini-relief')){
+   map.addLayer({id:'mini-relief',type:'hillshade',source:'relief',paint:{
+    'hillshade-exaggeration':0.45,'hillshade-shadow-color':'#244d43',
+    'hillshade-highlight-color':'#fff6d6','hillshade-accent-color':'#486c58'
+   }},'mini-streams');
+  }
+  map.setLayoutProperty('mini-relief','visibility','visible');
+ }else{
+  map.setLayoutProperty('mini-relief','visibility','none');
+  map.setSky({'sky-color':'transparent','horizon-color':'transparent','fog-color':'transparent',
+   'fog-ground-blend':1,'atmosphere-blend':0});
+  map.setLight(previousLight);
+ }
+}
+function updateFocus(){
+ const focus=activeStyle==='3'&&map.getPitch()>35&&map.getZoom()<16;
+ $('map').classList.toggle('mini-focus',focus);
+}
+const requestedStyle=new URLSearchParams(location.search).get('style');
+const savedStyle=readMapPreference(MAP_STYLE_KEY);
+const styles=['1','2','3'];
+let activeStyle=styles.includes(requestedStyle)?requestedStyle:styles.includes(savedStyle)?savedStyle:'1';
+const modeKey=()=>activeStyle==='3'?'calgary-traffic-mini-mode':MAP_MODE_KEY;
+function preferredMode(){
+ const saved=readMapPreference(modeKey());
+ if(saved==='2d'||saved==='3d')return saved;
+ return activeStyle==='3'?'3d':'2d';
+}
+let drawnStyle;
+function selectBaseStyle(style){
+ activeStyle=style;
+ $('style'+style).checked=true;
+ $('cartoonSources').hidden=style==='1';
+ $('terrainCredits').hidden=style!=='3';
+ if(!mapReady){
+  $('mapMode').value=preferredMode();
+  return;
+ }
+ if(drawnStyle===style)return;
+ const wasMini=drawnStyle==='3';
+ const mini=style==='3';
+ const vector=vectorStyles[style];
+ if(vector&&!map.getSource('city'))map.addSource('city',cartoonBase.sources.city);
+ if(mini&&!map.hasImage('mini-trees'))addCanopy();
+ if(vector&&!map.getLayer(vector[0].id)){
+  for(const layer of vector)map.addLayer(layer,'streets');
+ }
+ for(const [key,layers] of Object.entries(vectorStyles)){
+  if(!map.getLayer(layers[0].id))continue;
+  for(const layer of layers)map.setLayoutProperty(layer.id,'visibility',key===style?'visible':'none');
+ }
+ map.setLayoutProperty('streets','visibility',style==='1'?'visible':'none');
+ if(wasMini!==mini)setMiniatureScene(mini);
+ drawnStyle=style;
+ updateFocus();
+ if(map.getLayer('city-buildings')){
+  if(wasMini!==mini){
+   $('mapMode').value=preferredMode();
+   setMode();
+  }
+  loadBuildings();
+ }
+}
+$('mapStyles').onchange=event=>{
+ selectBaseStyle(event.target.value);
+ saveMapPreference(MAP_STYLE_KEY,activeStyle);
 };
-selectBaseStyle(startWithCartoon);
+selectBaseStyle(activeStyle);
 
 function initMap(){if(!window.maplibregl){mapFailure='Map library unavailable.';notify('Map library could not load. Check your connection; the camera list is still available.');return}try{map=new maplibregl.Map({container:'map',attributionControl:false,center:[-114.0719,51.0447],zoom:10,style:standardBase});map.addControl(new maplibregl.NavigationControl({showCompass:false}));$('zoomControls').append($('map').querySelector('.maplibregl-ctrl-zoom-in').parentElement);map.on('load',()=>{map.addSource('cameras',{type:'geojson',data:geo(),cluster:true,clusterMaxZoom:13,clusterRadius:38});map.addLayer({id:'clusters',type:'circle',source:'cameras',filter:['has','point_count'],paint:{'circle-color':'#126d72','circle-radius':['step',['get','point_count'],17,10,22,40,27],'circle-stroke-color':'#ffffff','circle-stroke-width':3}});/* Circles cluster nearby cameras; the directory keeps every camera accessible. */
-map.addLayer({id:'camera-dots',type:'circle',source:'cameras',filter:['!', ['has','point_count']],paint:{'circle-color':'#087b78','circle-radius':9,'circle-stroke-width':3,'circle-stroke-color':'#fff'}});map.addLayer({id:'camera-hit',type:'circle',source:'cameras',filter:['!', ['has','point_count']],paint:{'circle-radius':22,'circle-opacity':0}});map.on('click','clusters',async e=>{const f=e.features[0];try{const z=await map.getSource('cameras').getClusterExpansionZoom(f.properties.cluster_id);map.easeTo({center:f.geometry.coordinates,zoom:z})}catch{}});map.on('click','camera-hit',e=>{const c=cameras.find(c=>c.id===e.features[0].properties.id);if(c)openCamera(c)});for(const layer of ['clusters','camera-hit']){map.on('mouseenter',layer,()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave',layer,()=>map.getCanvas().style.cursor='')}mapReady=true;selectBaseStyle($('style2').checked);updateRedLights();updateCameraLayer();updateSnowLayer();initParking();initGeolocation();initBuildings();renderRoadMarkers();map.on('rotate',()=>{updateCarRotation();$('north').style.setProperty('--bearing',(-map.getBearing())+'deg')});if(!locationHasStarted)fit()});let warned=false;map.on('error',e=>{if(!warned){warned=true;notify('Some map resources could not load. Camera search and images remain available.')}})}catch(e){console.error('Map initialization failed:',e);map=null;mapFailure='Map needs WebGL. Use the camera list, or enable browser hardware acceleration.';notify('Map unavailable on this browser. Select a camera from the list.');$('sidebar').classList.remove('mobile-hidden')}}
+map.addLayer({id:'camera-dots',type:'circle',source:'cameras',filter:['!', ['has','point_count']],paint:{'circle-color':'#087b78','circle-radius':9,'circle-stroke-width':3,'circle-stroke-color':'#fff'}});map.addLayer({id:'camera-hit',type:'circle',source:'cameras',filter:['!', ['has','point_count']],paint:{'circle-radius':22,'circle-opacity':0}});map.on('click','clusters',async e=>{const f=e.features[0];try{const z=await map.getSource('cameras').getClusterExpansionZoom(f.properties.cluster_id);map.easeTo({center:f.geometry.coordinates,zoom:z})}catch{}});map.on('click','camera-hit',e=>{const c=cameras.find(c=>c.id===e.features[0].properties.id);if(c)openCamera(c)});for(const layer of ['clusters','camera-hit']){map.on('mouseenter',layer,()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave',layer,()=>map.getCanvas().style.cursor='')}mapReady=true;selectBaseStyle(activeStyle);map.on('pitch',updateFocus);map.on('zoom',updateFocus);updateRedLights();updateCameraLayer();updateSnowLayer();initParking();initGeolocation();initBuildings();renderRoadMarkers();map.on('rotate',()=>{updateCarRotation();$('north').style.setProperty('--bearing',(-map.getBearing())+'deg')});if(!locationHasStarted)fit()});let warned=false;map.on('error',e=>{if(!warned){warned=true;notify('Some map resources could not load. Camera search and images remain available.')}})}catch(e){console.error('Map initialization failed:',e);map=null;mapFailure='Map needs WebGL. Use the camera list, or enable browser hardware acceleration.';notify('Map unavailable on this browser. Select a camera from the list.');$('sidebar').classList.remove('mobile-hidden')}}
 async function load(){if(loadController)loadController.abort();const controller=new AbortController();loadController=controller;$('reload').disabled=true;notify('Loading the complete camera directory…');let timeout=setTimeout(()=>controller.abort(),25000);try{let rows=[],offset=0;while(true){const u=new URL(API);u.searchParams.set('$limit','1000');u.searchParams.set('$offset',offset);u.searchParams.set('$order',':id');const r=await fetch(u,{signal:controller.signal,cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const page=await r.json();if(!Array.isArray(page))throw Error('Unexpected data');rows.push(...page);if(page.length<1000)break;offset+=page.length}const parsed=normalize(rows);if(!parsed.length)throw Error('No camera coordinates');cameras=parsed;try{localStorage.setItem(CACHE,JSON.stringify({rows,saved:Date.now()}))}catch{}filter();if(mapReady&&!locationHasStarted)fit();notify('')}catch(e){if(controller!==loadController)return;if(!cameras.length){try{const c=JSON.parse(localStorage.getItem(CACHE));cameras=normalize(c.rows);filter();notify(`Saved camera directory from ${new Date(c.saved).toLocaleDateString('en-CA')} · Reload to update.`)}catch{notify('Camera data could not load. Check your connection and press the reload button.');$('count').textContent='Directory unavailable'}}else notify('Directory update failed. Keeping the current camera list.')}finally{clearTimeout(timeout);if(controller===loadController)$('reload').disabled=false}}
 function resetApp(){
  resetGeolocation();
@@ -403,7 +533,7 @@ function resetApp(){
  $('close').click();$('auto').checked=true;
  $('sidebar').classList.add('mobile-hidden');$('listToggle').setAttribute('aria-expanded','false');$('list').scrollTop=0;
  filter();if(map){map.stop();if($('mapMode').value==='3d'){
-  map.jumpTo({center:[-114.0719,51.0447],zoom:15,bearing:0,pitch:58});
+  map.jumpTo({center:[-114.0719,51.0447],zoom:activeStyle==='3'?14.4:15,bearing:0,pitch:activeStyle==='3'?62:58});
  }else if(filtered.length)fit();else map.easeTo({center:[-114.0719,51.0447],zoom:10,bearing:0,pitch:0,duration:700});}
  $('showCameras').checked=true;updateCameraLayer();
  resetRedLights();
@@ -454,7 +584,7 @@ const buildingTiles=new Map(),buildingPending=new Set();
 let buildingQueue=[],buildingWanted=new Set(),buildingWorkers=0,buildingDebounce=null,buildingClock=0;
 const emptyBuildings=()=>({type:'FeatureCollection',features:[]});
 function buildingModeVisible(){
- return mapReady&&!$('style2').checked&&$('mapMode').value==='3d'&&map.getZoom()>=14.8;
+ return mapReady&&activeStyle==='1'&&$('mapMode').value==='3d'&&map.getZoom()>=14.8;
 }
 function updateBuildingVisibility(){
  if(!mapReady)return;
@@ -474,7 +604,12 @@ function setMode(){
  const is3d=$('mapMode').value==='3d';$('mapMode').textContent=is3d?'2D':'3D';$('mapMode').setAttribute('aria-pressed',String(is3d));$('mapMode').setAttribute('aria-label',is3d?'Switch to 2D map':'Switch to 3D buildings');$('mapMode').title=is3d?'Switch to 2D map':'Switch to 3D buildings';
  if(!mapReady){if(is3d)buildingMessage('3D requires a working WebGL map.');return}
  updateBuildingVisibility();
- if(is3d){publishBuildings();map.easeTo({pitch:58,zoom:Math.max(map.getZoom(),15),duration:800});loadBuildings();}
+ if(is3d){
+  const mini=activeStyle==='3';
+  if(activeStyle==='1')publishBuildings();
+  map.easeTo({pitch:mini?62:58,zoom:Math.max(map.getZoom(),mini?14.4:15),duration:800});
+  loadBuildings();
+ }
  else{buildingQueue=[];if(map.getPitch())map.easeTo({pitch:0,duration:700});}
 }
 function vertexCount(coords){return typeof coords[0]==='number'?1:coords.reduce((sum,c)=>sum+vertexCount(c),0)}
@@ -490,7 +625,7 @@ $('mapMode').onclick=()=>{
  const mode=$('mapMode');
  mode.value=mode.value==='3d'?'2d':'3d';
  setMode();
- saveMapPreference(MAP_MODE_KEY,mode.value);
+ saveMapPreference(modeKey(),mode.value);
 };
 
 

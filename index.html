@@ -218,6 +218,28 @@ main.layout,.map-wrap{display:block;position:relative;width:100%;height:100%;min
  -webkit-mask-image:linear-gradient(black,transparent 18%,transparent 86%,black);
  mask-image:linear-gradient(black,transparent 18%,transparent 86%,black);
 }
+#version{right:max(5px,env(safe-area-inset-right));bottom:max(2px,env(safe-area-inset-bottom));font-size:10px;color:#66737db8;background:#ffffffb8;border-radius:4px;padding:0 3px}
+#arrivals{color:#17313f;border:0;border-radius:20px;padding:0;width:min(410px,calc(100vw - 24px));max-height:calc(90dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;box-shadow:0 18px 55px #122b3855}
+#arrivals::backdrop{background:#10283166}
+.arrival-head,.arrival-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;background:white}
+.arrival-head{position:sticky;top:0;border-bottom:1px solid #dce5e7}
+.arrival-head small{color:#087b78;font-size:12px;font-weight:700}
+.arrival-head h2{margin:4px 0 0;font-size:19px;line-height:1.2}
+#arrivals button{padding:0;width:44px;min-width:44px;border-radius:50%;font-size:23px}
+#arrivalRows{padding:0 16px}
+#arrivalRows section{padding:14px 0;border-bottom:1px solid #dce5e7}
+#arrivalRows h3{margin:0 0 8px;display:flex;gap:9px;align-items:center;font-size:14px;line-height:1.35;font-weight:600}
+#arrivalRows b{padding:4px 8px;border-radius:7px;color:white;background:#23596b;white-space:nowrap}
+#arrivalRows b.red{background:#bd3448}
+#arrivalRows b.blue{background:#175fa9}
+.arrival-times{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.arrival-times span{padding:8px 3px;background:#f1f5f6;text-align:center;border-radius:10px;font-weight:700;font-size:16px}
+.arrival-times small{font-weight:500;display:block;font-size:11px;color:#536772;margin-top:3px}
+.arrival-times .live{background:#dcf4ea;color:#006552}
+.arrival-foot,.transit-source,#transitOptions{font-size:12px;color:#536772}
+.arrival-foot{padding-bottom:6px}
+.transit-source{margin:0;padding:0 16px 16px}
+#transitOptions button{font-size:13px;margin:3px 0}
 </style></head><body>
 <main class="layout"><div class="map-wrap"><div id="map" aria-label="Map of Calgary traffic cameras"></div>
 <section class="search-panel" aria-labelledby="app-title">
@@ -237,7 +259,7 @@ main.layout,.map-wrap{display:block;position:relative;width:100%;height:100%;min
 <div id="mapInfoStack"><div id="notice" role="status">Connecting to City of Calgary open data…</div></div>
 <div class="map-attribution">
  <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>
- <details id="mapCredits"><summary aria-label="Map and data sources" title="Map and data sources">ⓘ</summary><div class="credit-panel">Camera data &amp; images: <a href="https://data.calgary.ca/Transportation-Transit/Traffic-Cameras/k7p9-kppz/about_data" target="_blank" rel="noopener noreferrer">City of Calgary Open Data</a> · <a href="https://www.calgary.ca/roads/conditions/traffic-cameras.html" target="_blank" rel="noopener noreferrer">Official cameras</a> · Map: <span id="terrainCredits" hidden><a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener noreferrer">Terrain Tiles · Mapzen</a> · </span><span id="cartoonSources" hidden><a href="https://openfreemap.org/" target="_blank" rel="noopener noreferrer">OpenFreeMap</a> · © <a href="https://openmaptiles.org/" target="_blank" rel="noopener noreferrer">OpenMapTiles</a> · </span>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> · Internet required.</div></details>
+ <details id="mapCredits"><summary aria-label="Map and data sources" title="Map and data sources">ⓘ</summary><div class="credit-panel">Camera data &amp; images: <a href="https://data.calgary.ca/Transportation-Transit/Traffic-Cameras/k7p9-kppz/about_data" target="_blank" rel="noopener noreferrer">City of Calgary Open Data</a> · <a href="https://www.calgary.ca/roads/conditions/traffic-cameras.html" target="_blank" rel="noopener noreferrer">Official cameras</a> · Map: <span id="terrainCredits" hidden><a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener noreferrer">Terrain Tiles · Mapzen</a> · </span><span id="cartoonSources" hidden><a href="https://openfreemap.org/" target="_blank" rel="noopener noreferrer">OpenFreeMap</a> · © <a href="https://openmaptiles.org/" target="_blank" rel="noopener noreferrer">OpenMapTiles</a> · </span>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> · <a href="https://data.calgary.ca/d/npk7-z3bj" target="_blank" rel="noopener">Calgary Transit</a> · Contains information licensed under the Open Government Licence – City of Calgary. · Internet required.</div></details>
 </div>
 <dialog id="layersDialog" aria-labelledby="layersTitle">
  <div class="road-head"><h2 id="layersTitle">Map layers</h2><form method="dialog"><button aria-label="Close map layers">×</button></form></div>
@@ -245,6 +267,13 @@ main.layout,.map-wrap{display:block;position:relative;width:100%;height:100%;min
   <label><input type="radio" name="baseStyle" id="style1" value="1" checked>Style 1</label>
   <label><input type="radio" name="baseStyle" id="style2" value="2">Style 2</label>
   <label><input type="radio" name="baseStyle" id="style3" value="3">Style 3</label>
+ </div>
+ <label><input id="busStops" type="checkbox">Bus Stops</label>
+ <label><input id="trainStops" type="checkbox">CTrain Stations &amp; Lines</label>
+ <div id="transitOptions" hidden>
+  <p id="stopStatus" role="status"></p>
+  <button type="button" id="nearestBus" hidden>Nearest bus stop</button>
+  <button type="button" id="nearestTrain" hidden>Nearest CTrain station</button>
  </div>
  <label><input id="showCameras" type="checkbox" checked>Cameras</label>
  <label><input id="showRoadworks" type="checkbox" checked>Roadworks and closures</label>
@@ -271,7 +300,17 @@ main.layout,.map-wrap{display:block;position:relative;width:100%;height:100%;min
  <a href="https://data.calgary.ca/d/45az-7kh9" target="_blank" rel="noopener noreferrer">City of Calgary Open Data</a>
 </dialog><dialog id="roadDialog" aria-labelledby="roadTitle"><div class="road-head"><h2 id="roadTitle">Road alerts</h2><button id="roadClose" aria-label="Close road alerts">×</button></div><p id="roadStatus" role="status"></p><div id="roadContent"></div><p class="road-note">City of Calgary reports may be delayed. Markers indicate reported locations, not exact closure extents. Check dates, daily schedules and on-site signs. Planned works may not be active at every hour.</p><a href="https://maps.calgary.ca/TrafficInformation/" target="_blank" rel="noopener noreferrer">Official traffic map ↗</a></dialog><section id="viewer" hidden aria-label="Selected camera"><div class="viewer-head"><h2 id="cameraTitle"></h2><button id="close" aria-label="Close camera">×</button></div><div class="picture"><img id="photo" alt="" hidden><div id="imageState" role="status">Loading latest image…</div></div><div class="viewer-body"><div class="actions"><button id="refresh">Refresh image</button><a id="original" target="_blank" rel="noopener noreferrer">Open image ↗</a><label class="toggle"><input id="auto" type="checkbox" checked>Auto · 30s</label></div><p id="imageTime" aria-live="polite"></p><p>Latest available still image, not live video. Load time is not capture time. Cameras may be delayed or temporarily offline.</p></div></section></div></main>
 
-<span id="version" aria-label="Version 1.6.0">v1.6.0</span>
+<dialog id="arrivals" aria-labelledby="stopTitle">
+ <div class="arrival-head">
+  <div><small id="stopType"></small><h2 id="stopTitle"></h2></div>
+  <form method="dialog"><button aria-label="Close arrivals">×</button></form>
+ </div>
+ <div id="arrivalRows"></div>
+ <div class="arrival-foot"><span id="arrivalStatus" role="status"></span>
+ <button id="refreshTransit" aria-label="Refresh arrivals">↻</button></div>
+ <p class="transit-source">Calgary Transit · Calgary local time</p>
+</dialog>
+<span id="version" aria-label="Version 1.7.0">v1.7.0</span>
 <script src="./maplibre-gl.js"></script>
 <script>
 'use strict';
@@ -509,6 +548,7 @@ function selectBaseStyle(style){
  map.setLayoutProperty('streets','visibility',style==='1'?'visible':'none');
  if(wasMini!==mini)setMiniatureScene(mini);
  drawnStyle=style;
+ arrangeTransit();
  updateFocus();
  if(map.getLayer('city-buildings')){
   if(wasMini!==mini){
@@ -525,9 +565,12 @@ $('mapStyles').onchange=event=>{
 selectBaseStyle(activeStyle);
 
 function initMap(){if(!window.maplibregl){mapFailure='Map library unavailable.';notify('Map library could not load. Check your connection; the camera list is still available.');return}try{map=new maplibregl.Map({container:'map',attributionControl:false,center:[-114.0719,51.0447],zoom:10,style:standardBase});map.addControl(new maplibregl.NavigationControl({showCompass:false}));$('zoomControls').append($('map').querySelector('.maplibregl-ctrl-zoom-in').parentElement);map.on('load',()=>{map.addSource('cameras',{type:'geojson',data:geo(),cluster:true,clusterMaxZoom:13,clusterRadius:38});map.addLayer({id:'clusters',type:'circle',source:'cameras',filter:['has','point_count'],paint:{'circle-color':'#126d72','circle-radius':['step',['get','point_count'],17,10,22,40,27],'circle-stroke-color':'#ffffff','circle-stroke-width':3}});/* Circles cluster nearby cameras; the directory keeps every camera accessible. */
-map.addLayer({id:'camera-dots',type:'circle',source:'cameras',filter:['!', ['has','point_count']],paint:{'circle-color':'#087b78','circle-radius':9,'circle-stroke-width':3,'circle-stroke-color':'#fff'}});map.addLayer({id:'camera-hit',type:'circle',source:'cameras',filter:['!', ['has','point_count']],paint:{'circle-radius':22,'circle-opacity':0}});map.on('click','clusters',async e=>{const f=e.features[0];try{const z=await map.getSource('cameras').getClusterExpansionZoom(f.properties.cluster_id);map.easeTo({center:f.geometry.coordinates,zoom:z})}catch{}});map.on('click','camera-hit',e=>{const c=cameras.find(c=>c.id===e.features[0].properties.id);if(c)openCamera(c)});for(const layer of ['clusters','camera-hit']){map.on('mouseenter',layer,()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave',layer,()=>map.getCanvas().style.cursor='')}mapReady=true;selectBaseStyle(activeStyle);map.on('pitch',updateFocus);map.on('zoom',updateFocus);updateRedLights();updateCameraLayer();updateSnowLayer();initParking();initGeolocation();initBuildings();renderRoadMarkers();map.on('rotate',()=>{updateCarRotation();$('north').style.setProperty('--bearing',(-map.getBearing())+'deg')});if(!locationHasStarted)fit()});let warned=false;map.on('error',e=>{if(!warned){warned=true;notify('Some map resources could not load. Camera search and images remain available.')}})}catch(e){console.error('Map initialization failed:',e);map=null;mapFailure='Map needs WebGL. Use the camera list, or enable browser hardware acceleration.';notify('Map unavailable on this browser. Select a camera from the list.');$('sidebar').classList.remove('mobile-hidden')}}
+map.addLayer({id:'camera-dots',type:'circle',source:'cameras',filter:['!', ['has','point_count']],paint:{'circle-color':'#087b78','circle-radius':9,'circle-stroke-width':3,'circle-stroke-color':'#fff'}});map.addLayer({id:'camera-hit',type:'circle',source:'cameras',filter:['!', ['has','point_count']],paint:{'circle-radius':22,'circle-opacity':0}});map.on('click','clusters',async e=>{if(transitHit(e))return;const f=e.features[0];try{const z=await map.getSource('cameras').getClusterExpansionZoom(f.properties.cluster_id);map.easeTo({center:f.geometry.coordinates,zoom:z})}catch{}});map.on('click','camera-hit',e=>{if(transitHit(e))return;const c=cameras.find(c=>c.id===e.features[0].properties.id);if(c)openCamera(c)});for(const layer of ['clusters','camera-hit']){map.on('mouseenter',layer,()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave',layer,()=>map.getCanvas().style.cursor='')}mapReady=true;selectBaseStyle(activeStyle);map.on('pitch',updateFocus);map.on('zoom',updateFocus);updateRedLights();updateCameraLayer();updateSnowLayer();initParking();initGeolocation();initBuildings();updateTransit();renderRoadMarkers();map.on('rotate',()=>{updateCarRotation();$('north').style.setProperty('--bearing',(-map.getBearing())+'deg')});if(!locationHasStarted)fit()});let warned=false;map.on('error',e=>{if(!warned){warned=true;notify('Some map resources could not load. Camera search and images remain available.')}})}catch(e){console.error('Map initialization failed:',e);map=null;mapFailure='Map needs WebGL. Use the camera list, or enable browser hardware acceleration.';notify('Map unavailable on this browser. Select a camera from the list.');$('sidebar').classList.remove('mobile-hidden')}}
 async function load(){if(loadController)loadController.abort();const controller=new AbortController();loadController=controller;$('reload').disabled=true;notify('Loading the complete camera directory…');let timeout=setTimeout(()=>controller.abort(),25000);try{let rows=[],offset=0;while(true){const u=new URL(API);u.searchParams.set('$limit','1000');u.searchParams.set('$offset',offset);u.searchParams.set('$order',':id');const r=await fetch(u,{signal:controller.signal,cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const page=await r.json();if(!Array.isArray(page))throw Error('Unexpected data');rows.push(...page);if(page.length<1000)break;offset+=page.length}const parsed=normalize(rows);if(!parsed.length)throw Error('No camera coordinates');cameras=parsed;try{localStorage.setItem(CACHE,JSON.stringify({rows,saved:Date.now()}))}catch{}filter();if(mapReady&&!locationHasStarted)fit();notify('')}catch(e){if(controller!==loadController)return;if(!cameras.length){try{const c=JSON.parse(localStorage.getItem(CACHE));cameras=normalize(c.rows);filter();notify(`Saved camera directory from ${new Date(c.saved).toLocaleDateString('en-CA')} · Reload to update.`)}catch{notify('Camera data could not load. Check your connection and press the reload button.');$('count').textContent='Directory unavailable'}}else notify('Directory update failed. Keeping the current camera list.')}finally{clearTimeout(timeout);if(controller===loadController)$('reload').disabled=false}}
 function resetApp(){
+ $('busStops').checked=$('trainStops').checked=false;
+ if(transitDialog.open)transitDialog.close();
+ updateTransit();
  resetGeolocation();
  $('search').value='';$('quadrant').value='';$('search').blur();
  $('close').click();$('auto').checked=true;
@@ -548,7 +591,7 @@ function openCamera(c){selected=c;$('cameraTitle').textContent=c.name;$('photo')
 function refreshImage(){if(!selected||document.hidden)return;clearTimeout(imageTimer);const id=++requestId;$('photo').hidden=true;$('imageState').hidden=false;$('imageState').textContent='Loading latest image…';$('imageTime').textContent='Requesting latest available still…';const img=new Image();const u=new URL(selected.url);u.searchParams.set('_',Date.now());const finish=(ok)=>{if(id!==requestId)return;clearTimeout(imageTimer);if(ok){$('photo').src=img.src;$('photo').hidden=false;$('imageState').hidden=true;$('imageTime').textContent='Image loaded: '+new Intl.DateTimeFormat('en-CA',{timeZone:'America/Edmonton',hour:'2-digit',minute:'2-digit',second:'2-digit',timeZoneName:'short'}).format(new Date())+' · Calgary time'}else{$('imageState').textContent='Image unavailable. Try Refresh image or Open image.';$('imageTime').textContent='The camera may be offline or the connection may be unavailable.'}};img.onload=()=>finish(true);img.onerror=()=>finish(false);imageTimer=setTimeout(()=>finish(false),15000);img.src=u.href}
 $('north').onclick=()=>setDrivingOrientation(false);
 $('clearSearch').onclick=()=>{$('search').value='';$('quadrant').value='';$('search').blur();$('close').click();filter();fit()};
-$('search').oninput=filter;$('quadrant').onchange=filter;$('reload').onclick=resetApp;$('refresh').onclick=refreshImage;$('close').onclick=()=>{selected=null;++requestId;clearTimeout(imageTimer);$('viewer').hidden=true;filter()};$('listToggle').onclick=()=>{const hidden=$('sidebar').classList.toggle('mobile-hidden');$('listToggle').setAttribute('aria-expanded',String(!hidden))};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('layersDialog').open&&!$('roadDialog').open&&!$('parkingDialog').open)$('close').click()});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&selected&&$('auto').checked)refreshImage()});setInterval(()=>{if(selected&&$('auto').checked&&!document.hidden)refreshImage()},30000);
+$('search').oninput=filter;$('quadrant').onchange=filter;$('reload').onclick=resetApp;$('refresh').onclick=refreshImage;$('close').onclick=()=>{selected=null;++requestId;clearTimeout(imageTimer);$('viewer').hidden=true;filter()};$('listToggle').onclick=()=>{const hidden=$('sidebar').classList.toggle('mobile-hidden');$('listToggle').setAttribute('aria-expanded',String(!hidden))};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!transitDialog.open&&!$('layersDialog').open&&!$('roadDialog').open&&!$('parkingDialog').open)$('close').click()});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&selected&&$('auto').checked)refreshImage()});setInterval(()=>{if(selected&&$('auto').checked&&!document.hidden)refreshImage()},30000);
 if('serviceWorker' in navigator&&['https:','http:'].includes(location.protocol)){
  let hasController=!!navigator.serviceWorker.controller;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hasController)location.reload();else hasController=true;});
@@ -1041,6 +1084,293 @@ $('mapCredits').addEventListener('keydown',event=>{
   $('mapCredits').querySelector('summary').focus();
  }
 });
+// Transit data is loaded only while riders use these layers.
+const transitDialog=$('arrivals');
+const trainRoutes=['201','202'];
+const transitFiles=new Map();
+let transitData,transitSetup,arrivalTimer,activeStop,arrivalRequest;
+function transitFile(key){
+ if(!transitFiles.has(key)){
+  const request=fetch('./transit/'+key+'.gz').then(async response=>{
+   if(!response.ok)throw Error('Missing transit data');
+   const bytes=new Uint8Array(await response.arrayBuffer());
+   if(bytes[0]!==31)return JSON.parse(new TextDecoder().decode(bytes));
+   const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+   return new Response(stream).json();
+  }).catch(error=>{transitFiles.delete(key);throw error});
+  transitFiles.set(key,request);
+ }
+ return transitFiles.get(key);
+}
+function makeStops(records){
+ const groups=new Map();
+ for(const [id,[name,lng,lat,routes]] of Object.entries(records)){
+  const rail=routes.some(route=>trainRoutes.includes(route));
+  const title=rail?name.replace(/^[NESW]B /,'').replace(/ \(Free Fare Zone\)/,'')
+   .replace(/ CTrain (Station|Stn|Staion)$/,'').replace(/ Station$/,''):name;
+  const key=rail?'rail-'+title.toLowerCase().replace(/[^a-z0-9]/g,''):id;
+  if(!groups.has(key))groups.set(key,{title,rail,ids:[],routes:new Set(),lng:0,lat:0});
+  const stop=groups.get(key);
+  stop.ids.push(id);
+  for(const route of routes)stop.routes.add(route);
+  stop.lng+=lng;stop.lat+=lat;
+ }
+ for(const stop of groups.values()){
+  stop.lng/=stop.ids.length;stop.lat/=stop.ids.length;
+ }
+ return groups;
+}
+function transitIcon(rail){
+ const canvas=document.createElement('canvas');
+ canvas.width=canvas.height=64;
+ const ctx=canvas.getContext('2d');
+ ctx.scale(2,2);
+ ctx.fillStyle=rail?'#164883':'#02665f';
+ ctx.strokeStyle='#fff';ctx.lineWidth=2;
+ ctx.beginPath();ctx.roundRect(2,2,28,28,rail?9:14);ctx.fill();ctx.stroke();
+ ctx.fillStyle='white';ctx.beginPath();ctx.roundRect(9,6,14,16,3);ctx.fill();
+ ctx.fillStyle=rail?'#164883':'#02665f';ctx.fillRect(11,10,10,6);
+ for(const x of [12,20]){
+  ctx.beginPath();ctx.arc(x,19,1.3,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.moveTo(x,22);ctx.lineTo(rail?x+(x<16?-3:3):x,25);ctx.stroke();
+ }
+ if(rail){ctx.fillStyle='#fff';ctx.fillRect(10,24,12,1.5)}
+ return ctx.getImageData(0,0,64,64);
+}
+function installTransit([records,lines,calendar,exceptions]){
+ const stops=makeStops(records);
+ transitData={stops,calendar,exceptions};
+ const features=[];
+ for(const [key,stop] of stops){
+  features.push({type:'Feature',properties:{key,rail:stop.rail},geometry:{type:'Point',coordinates:[stop.lng,stop.lat]}});
+ }
+ map.addSource('transit-stops',{type:'geojson',data:{type:'FeatureCollection',features}});
+ map.addSource('train-tracks',{type:'geojson',data:{type:'FeatureCollection',features:
+  Object.entries(lines).map(([route,coordinates])=>({type:'Feature',properties:{route},geometry:{type:'LineString',coordinates}}))}});
+ map.addLayer({id:'train-lines',type:'line',source:'train-tracks',layout:{visibility:'none','line-join':'round','line-cap':'round'},
+  paint:{'line-color':['match',['get','route'],'201','#d62943','#1671c5'],'line-width':3.5,
+   'line-offset':['match',['get','route'],'201',-1.6,1.6]}},'city-buildings');
+ arrangeTransit();
+ for(const rail of [false,true]){
+  const id=rail?'train-stations':'bus-stops';
+  map.addImage(id,transitIcon(rail),{pixelRatio:2});
+  map.addLayer({id,type:'symbol',source:'transit-stops',minzoom:rail?0:14,
+   filter:['==',['get','rail'],rail],layout:{visibility:'none','icon-image':id,
+    'icon-size':rail?1:0.88,'icon-allow-overlap':true,'icon-ignore-placement':true}});
+ }
+ map.on('click',event=>{
+  if(!transitEnabled())return;
+  const {x,y}=event.point;
+  const hits=map.queryRenderedFeatures([[x-8,y-8],[x+8,y+8]],{layers:['train-stations','bus-stops']});
+  if(!hits.length)return;
+  hits.sort((a,b)=>map.project(a.geometry.coordinates).dist(event.point)-map.project(b.geometry.coordinates).dist(event.point));
+  openTransitStop(stops.get(hits[0].properties.key));
+ });
+}
+function arrangeTransit(){
+ if(!map.getLayer('train-lines'))return;
+ const before=activeStyle==='1'?'city-buildings':activeStyle==='2'?'cartoon-buildings-3d':'mini-cartoon-buildings-3d';
+ map.moveLayer('train-lines',before);
+}
+function transitHit(event){
+ if(!transitData||!transitEnabled())return false;
+ const {x,y}=event.point;
+ return map.queryRenderedFeatures([[x-8,y-8],[x+8,y+8]],{layers:['train-stations','bus-stops']}).length>0;
+}
+function transitEnabled(){return $('busStops').checked||$('trainStops').checked}
+async function updateTransit(){
+ const enabled=transitEnabled();
+ $('transitOptions').hidden=!enabled;
+ $('nearestBus').hidden=!$('busStops').checked;
+ $('nearestTrain').hidden=!$('trainStops').checked;
+ if(!mapReady)return;
+ if(enabled&&!transitSetup){
+  $('stopStatus').textContent='Loading Calgary Transit stops…';
+  transitSetup=transitFile('stops').then(installTransit).catch(()=>{
+   transitSetup=null;
+   $('stopStatus').textContent='Stops unavailable. Turn the layer off and on to retry.';
+  });
+ }
+ await transitSetup;
+ if(!transitData)return;
+ for(const id of ['train-lines','train-stations','bus-stops']){
+  const show=$(id==='bus-stops'?'busStops':'trainStops').checked;
+  map.setLayoutProperty(id,'visibility',show?'visible':'none');
+ }
+ $('stopStatus').textContent=$('busStops').checked?'Zoom in to see bus stops. Tap a stop for arrivals.':'Tap a station for arrivals.';
+}
+for(const id of ['busStops','trainStops'])$(id).onchange=updateTransit;
+async function nearestTransit(rail){
+ await updateTransit();
+ if(!transitData)return;
+ const useLocation=position=>{
+  if(!$('layersDialog').open||!$(rail?'trainStops':'busStops').checked)return;
+  const here=new maplibregl.LngLat(position.longitude,position.latitude);
+  let nearest,distance=Infinity;
+  for(const stop of transitData.stops.values()){
+   if(stop.rail!==rail)continue;
+   const d=here.distanceTo([stop.lng,stop.lat]);
+   if(d<distance){nearest=stop;distance=d}
+  }
+  if(!nearest)return;
+  $('layersDialog').close();
+  map.easeTo({center:[nearest.lng,nearest.lat],zoom:Math.max(map.getZoom(),15),duration:600});
+  openTransitStop(nearest);
+ };
+ if(gpsActive&&lastLocation)return useLocation(lastLocation);
+ const fail=()=>{$('stopStatus').textContent='Location unavailable. Tap a stop on the map.'};
+ if(!navigator.geolocation)return fail();
+ $('stopStatus').textContent='Finding your location…';
+ navigator.geolocation.getCurrentPosition(p=>useLocation(p.coords),fail,{timeout:10000,maximumAge:20000});
+}
+$('nearestBus').onclick=()=>nearestTransit(false);
+$('nearestTrain').onclick=()=>nearestTransit(true);
+const calgaryClock=new Intl.DateTimeFormat('en-CA',{
+ timeZone:'America/Edmonton',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'
+});
+const clockLabel=new Intl.DateTimeFormat('en-CA',{hour:'numeric',minute:'2-digit',timeZone:'America/Edmonton'});
+function serviceDays(now){
+ // GTFS times run from local noon minus 12 hours and can extend beyond 24:00.
+ const parts=Object.fromEntries(calgaryClock.formatToParts(now).map(p=>[p.type,p.value]));
+ const noonUTC=Date.UTC(+parts.year,+parts.month-1,+parts.day,19);
+ const days=[];
+ for(const offset of [-1,0,1]){
+  const anchor=new Date(noonUTC+offset*86400000);
+  const localHour=+calgaryClock.formatToParts(anchor).find(p=>p.type==='hour').value;
+  const start=anchor.getTime()/1000-localHour*3600;
+  const date=anchor.toISOString().slice(0,10).replaceAll('-','');
+  const weekday=(anchor.getUTCDay()+6)%7;
+  const active=transitData.calendar.map(row=>date>=row[7]&&date<=row[8]&&row[weekday]==='1');
+  for(const [service,day,kind] of transitData.exceptions)if(day===date)active[service]=kind==='1';
+  days.push({start,active});
+ }
+ return days;
+}
+async function stopTimetable(stop){
+ const keys=new Set([...stop.routes].map(route=>(Number(route)||0)%4));
+ const chunks=await Promise.all([...keys].map(transitFile));
+ const rows=[];
+ for(const chunk of chunks){
+  for(const [route,head,sequence,runs] of chunk){
+   if(!stop.routes.has(route))continue;
+   const hit=sequence.find(([id])=>stop.ids.includes(id));
+   if(hit)rows.push({route,head,offset:hit[1],runs});
+  }
+ }
+ return rows;
+}
+function nextArrivals(rows,feed,now){
+ const days=serviceDays(now);
+ const current=now/1000;
+ const predictions=new Map((feed?.arrivals||[]).map(([id,route,time])=>[String(id),time]));
+ const cancelled=new Set(feed?.cancelled||[]);
+ const groups=new Map();
+ for(const {route,head,offset,runs} of rows){
+  const key=route+' '+head;
+  if(!groups.has(key))groups.set(key,{route,head,times:[]});
+  const group=groups.get(key);
+  for(const [id,service,first] of runs){
+   for(const day of days){
+    if(!day.active[service])continue;
+    const planned=day.start+first+offset;
+    const prediction=predictions.get(String(id));
+    const near=Math.abs(planned-current)<6*3600;
+    if(near&&(cancelled.has(String(id))||prediction===-1))continue;
+    const live=near&&prediction>0&&Math.abs(prediction-planned)<6*3600;
+    const time=live?prediction:planned;
+    if(time>=current-20&&time<current+86400)group.times.push({time,live});
+   }
+  }
+ }
+ const groupsWithTimes=[...groups.values()].filter(g=>g.times.length);
+ for(const group of groupsWithTimes){
+  group.times.sort((a,b)=>a.time-b.time);
+  group.times=group.times.slice(0,3);
+ }
+ return groupsWithTimes.sort((a,b)=>a.route.localeCompare(b.route,'en',{numeric:true})||a.times[0].time-b.times[0].time);
+}
+function transitText(tag,text){
+ const node=document.createElement(tag);node.textContent=text;return node;
+}
+function paintArrivals(stop,feed){
+ const now=Date.now();
+ const groups=nextArrivals(stop.rows,feed,now);
+ const body=$('arrivalRows');
+ body.replaceChildren();
+ let liveCount=0;
+ for(const {route,head,times} of groups){
+  const row=document.createElement('section');
+  const title=document.createElement('h3');
+  const badge=transitText('b',route==='201'?'Red Line':route==='202'?'Blue Line':route);
+  if(stop.rail)badge.className=route==='201'?'red':'blue';
+  const destination=head.toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase()).replace(/\b(nw|ne|sw|se|lrt|uv|cbd)\b/gi,t=>t.toUpperCase());
+  title.append(badge,transitText('span','Towards '+destination));
+  const table=document.createElement('div');table.className='arrival-times';
+  for(const {time,live} of times){
+   const mins=Math.ceil((time-now/1000)/60);
+   const item=transitText('span',mins<1?'Due':mins<60?mins+' min':clockLabel.format(time*1000));
+   if(live){item.className='live';liveCount++}
+   item.append(transitText('small',live?'Live':'Scheduled'));
+   table.append(item);
+  }
+  row.append(title,table);body.append(row);
+ }
+ if(!groups.length)body.append(transitText('p','No upcoming trips in the current timetable.'));
+ $('arrivalStatus').textContent=liveCount?'Live estimates · Updated '+clockLabel.format(feed.timestamp*1000):
+  feed?'No live estimate for these trips.':'Showing scheduled times · Live data unavailable';
+}
+const arrivalsEndpoint='https://calgary-transit-times-yyc.howareyoumyfriend.chatgpt.site/arrivals';
+async function refreshArrivals(){
+ const stop=activeStop;
+ if(!stop||document.hidden||!transitDialog.open)return;
+ arrivalRequest?.abort();
+ const request=new AbortController();
+ arrivalRequest=request;
+ const expiry=setTimeout(()=>request.abort(),18000);
+ const current=()=>arrivalRequest===request&&transitDialog.open&&stop===activeStop;
+ try{
+  if(!stop.rows){
+   stop.rows=await stopTimetable(stop);
+   if(!current())return;
+   paintArrivals(stop,null);
+  }
+  $('arrivalStatus').textContent='Checking live arrivals…';
+  const url=new URL(arrivalsEndpoint);
+  url.searchParams.set('stops',stop.ids.join(','));
+  const response=await fetch(url,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:request.signal});
+  if(!response.ok)throw Error('Live service unavailable');
+  const feed=await response.json();
+  if(!Number.isFinite(feed.timestamp)||Math.abs(Date.now()/1000-feed.timestamp)>180||!Array.isArray(feed.arrivals))throw Error('Stale feed');
+  if(current())paintArrivals(stop,feed);
+ }catch{
+  if(!current())return;
+  if(stop.rows)paintArrivals(stop,null);
+  else{
+   $('arrivalRows').replaceChildren(transitText('p','Could not load the timetable.'));
+   $('arrivalStatus').textContent='Tap refresh to retry.';
+  }
+ }finally{clearTimeout(expiry)}
+}
+function openTransitStop(stop){
+ if(!stop)return;
+ if(!$('viewer').hidden)$('close').click();
+ activeStop=stop;
+ $('stopType').textContent=stop.rail?'CTrain station':'Bus stop #'+stop.ids[0];
+ $('stopTitle').textContent=stop.title;
+ $('arrivalRows').replaceChildren();
+ $('arrivalStatus').textContent='Loading arrivals…';
+ if(!transitDialog.open)transitDialog.showModal();
+ clearInterval(arrivalTimer);
+ refreshArrivals();
+ arrivalTimer=setInterval(refreshArrivals,30000);
+}
+transitDialog.onclose=()=>{
+ clearInterval(arrivalTimer);
+ arrivalRequest?.abort();arrivalRequest=null;activeStop=null;
+};
+$('refreshTransit').onclick=refreshArrivals;
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&transitDialog.open)refreshArrivals()});
+
 initMap();load();
 if('ResizeObserver' in window){const mapResizeObserver=new ResizeObserver(()=>{if(map)map.resize()});mapResizeObserver.observe($('map'));}
 

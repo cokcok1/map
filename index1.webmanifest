@@ -1,8 +1,8 @@
 {
   "id": "./index1.html",
-  "name": "Calgary Traffic Information",
-  "short_name": "Calgary Traffic Information",
-  "description": "Calgary traffic cameras, roadworks, incidents, 3D buildings and optional on-device location.",
+  "name": "Calgary Realtime Map",
+  "short_name": "Calgary Realtime Map",
+  "description": "Explore Calgary traffic cameras, transit arrivals, road alerts, snow clearing and parking on an interactive map.",
   "lang": "en",
   "start_url": "./index1.html",
   "scope": "./",

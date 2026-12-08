@@ -1,4 +1,4 @@
-Calgary Traffic Information PWA v1.4.0
+Calgary Realtime Map PWA v1.7.2
 Upload all files for a new install. For this update, replace index.html, sw.js and manifest.webmanifest together.
 
 Road alerts: official City of Calgary Events MapServer layers 0 (Construction Detours) and 1 (Traffic Incidents). Refreshed every 5 minutes while visible. Expired reports are excluded; upcoming reports are labelled Scheduled. Points show report locations, not road segment extents. Daily work schedules are not computed; consult report details and signs. Failed updates retain prior reports with an outdated-data warning. No road data is cached offline by the service worker.
@@ -21,7 +21,7 @@ V1.3.0: Session building tile cache; new areas load with max 2 concurrent reques
 V1.4.0 — Optional location and updated app name
 Use the location icon beneath the zoom controls. Location access is requested only after pressing the button. A blue dot and accuracy circle show the device-reported position; tracking follows movement while the app remains open. Drag the map to explore, then press the location button to resume following. Press again while following to stop. Reset removes the location control and its active watch, then returns to the full-city map. Availability and accuracy depend on device settings, browser permissions and HTTPS. Location coordinates are not saved by this app or sent to an application backend.
 
-The App/PWA title is now Calgary Traffic Information; its short home-screen label remains Calgary Traffic. Existing home-screen labels may need removing/re-adding the shortcut if the OS does not refresh the label.
+The App/PWA title is now Calgary Realtime Map; its short home-screen label remains Calgary Traffic. Existing home-screen labels may need removing/re-adding the shortcut if the OS does not refresh the label.
 
 The service worker now limits Calgary's offline navigation cache to its own entry point, so Toronto and archived HTML pages cannot overwrite it.
 

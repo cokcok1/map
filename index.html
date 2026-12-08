@@ -110,15 +110,20 @@ footer .mobile-credits{display:none}
 #layersDialog input{flex:none;min-width:0;width:18px;height:18px;margin:0;accent-color:#087b78}
 #layersDialog p{font-size:12px;margin:6px 0}
 #layersDialog a{color:#087b78}
-.snow-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px}
-.snow-legend span::before{content:'';display:inline-block;width:16px;border-top:4px solid #1753a0;vertical-align:middle;margin-right:5px}
-.snow-legend span+span::before{border-color:#7537a3}
+#layersDialog label:has(input[type=checkbox]){gap:8px;font-size:15px}
+.layerIcon{display:inline-grid;place-items:center;flex:none;width:22px;height:22px;font:18px/1 system-ui}
+.layerIcon.dot::before{content:"";background:#087b78;width:15px;height:15px;border-radius:50%;border:2px solid white;box-shadow:0 0 0 1px #d1dede}
+.layerIcon.alert{background:#9145ab;color:white;border-radius:5px;font-weight:bold}
+.layerIcon.line::before,.snow-legend span::before{content:"";display:inline-block;width:18px;border-top:4px solid var(--ink);border-radius:2px;vertical-align:middle}
+.snow-legend{display:grid;gap:6px;font-size:13px}
+.snow-legend span::before{margin-right:8px}
+
 #parkingDialog{box-sizing:border-box;width:min(420px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:0;border-radius:14px;padding:14px 16px;color:#17313f}
 #parkingDialog::backdrop{background:#10283166}
 #parkingRates{white-space:pre-line;font-size:14px;line-height:1.5}
 #parkingDialog a{color:#087b78}
-.parking-option::after{content:'';width:20px;border-top:4px solid #176b33}
-.parking-option.loading::after{border-color:#ad4900}
+.parking-option .line::before{content:'';width:20px;border-top:4px solid #176b33}
+.parking-option.loading .line::before{border-color:#ad4900}
 .map-wrap.has-driving-heading .maplibregl-user-location-dot:not(.maplibregl-user-location-dot-stale){background:transparent}
 .map-wrap.has-driving-heading .maplibregl-user-location-dot:not(.maplibregl-user-location-dot-stale)::before{display:none}
 .map-wrap.has-driving-heading .maplibregl-user-location-dot:not(.maplibregl-user-location-dot-stale)::after{inset:50% auto auto 50%;width:24px;height:30px;transform:translate(-50%,-50%) rotate(var(--car-rotation,0deg));background:center / contain no-repeat url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2040%22%3E%3Cpath%20fill%3D%22%23172d44%22%20d%3D%22M3%209h5v9H3zm21%200h5v9h-5zM3%2026h5v9H3zm21%200h5v9h-5z%22%2F%3E%3Crect%20x%3D%225%22%20y%3D%222%22%20width%3D%2222%22%20height%3D%2236%22%20rx%3D%229%22%20fill%3D%22%23087cce%22%20stroke%3D%22white%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20fill%3D%22%23c9efff%22%20d%3D%22m10%2010%202-3h8l2%203%201%206H9zm-1%2016h14l-2%206H11z%22%2F%3E%3Cpath%20stroke%3D%22white%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20d%3D%22M9%206h2m10%200h2%22%2F%3E%3C%2Fsvg%3E");border:0;border-radius:0;box-shadow:none;filter:drop-shadow(0 1px 2px #17313f88);pointer-events:none}
@@ -268,27 +273,33 @@ main.layout,.map-wrap{display:block;position:relative;width:100%;height:100%;min
   <label><input type="radio" name="baseStyle" id="style2" value="2">Style 2</label>
   <label><input type="radio" name="baseStyle" id="style3" value="3">Style 3</label>
  </div>
- <label><input id="busStops" type="checkbox">Bus Stops</label>
- <label><input id="trainStops" type="checkbox">CTrain Stations &amp; Lines</label>
+ <label><input id="busStops" type="checkbox"><canvas aria-hidden="true" class="layerIcon "></canvas>Bus Stops</label>
+ <label><input id="trainStops" type="checkbox"><canvas aria-hidden="true" class="layerIcon "></canvas>CTrain Stations &amp; Lines</label>
  <div id="transitOptions" hidden>
   <p id="stopStatus" role="status"></p>
   <button type="button" id="nearestBus" hidden>Nearest bus stop</button>
   <button type="button" id="nearestTrain" hidden>Nearest CTrain station</button>
  </div>
- <label><input id="showCameras" type="checkbox" checked>Cameras</label>
- <label><input id="showRoadworks" type="checkbox" checked>Roadworks and closures</label>
- <label><input id="showIncidents" type="checkbox" checked>Incidents</label>
- <label><input id="showRedLights" type="checkbox">Red-light cameras</label>
+ <label><input id="showCameras" type="checkbox" checked><span aria-hidden="true" class="layerIcon dot"></span>Cameras</label>
+ <label><input id="showRoadworks" type="checkbox" checked><span aria-hidden="true" class="layerIcon ">⚠️</span>Roadworks and closures</label>
+ <label><input id="showIncidents" type="checkbox" checked><span aria-hidden="true" class="layerIcon alert">!</span>Incidents</label>
+ <label><input id="showRedLights" type="checkbox"><span aria-hidden="true" class="layerIcon ">🚦</span>Red-light cameras</label>
  <p id="redLightStatus" role="status" hidden></p>
- <label><input id="showSnowRoutes" type="checkbox">Snow clearing priority routes</label>
+ <label><input id="showSnowRoutes" type="checkbox"><span aria-hidden="true" class="layerIcon ">❄️</span>Snow Clearing Status</label>
  <div id="snowDetails" hidden>
-  <div class="snow-legend"><span>Priority 1</span><span>Priority 2</span></div>
-  <p>Designated priority routes. See the <a href="https://maps.calgary.ca/RoadConditions/" target="_blank" rel="noopener noreferrer">official road conditions map</a> for clearing progress.</p>
-  <p><a href="https://data.calgary.ca/d/4v8s-3kss" target="_blank" rel="noopener noreferrer">City of Calgary Open Data</a></p>
+  <div class="snow-legend">
+   <span style="--ink:#e41a1c">Priority 1 completed</span>
+   <span style="--ink:#984ea3">Priority 2 completed</span>
+   <strong>Plowed, sanded or salted</strong>
+   <span style="--ink:#38a800">Within the last hour</span>
+   <span style="--ink:#ff7f00">1–2 hours ago</span>
+   <span style="--ink:#00a6ff">Over 2 hours ago</span>
+  </div>
+  <p>Unmarked roads have no reported status. <a href="https://maps.calgary.ca/RoadConditions/" target="_blank" rel="noopener">City map</a></p>
   <p id="snowStatus" role="status"></p>
  </div>
- <label class="parking-option"><input id="showPaidParking" type="checkbox">Paid street parking</label>
- <label class="parking-option loading"><input id="showLoadingZones" type="checkbox">Loading zones</label>
+ <label class="parking-option"><input id="showPaidParking" type="checkbox"><span aria-hidden="true" class="layerIcon line"></span>Paid street parking</label>
+ <label class="parking-option loading"><input id="showLoadingZones" type="checkbox"><span aria-hidden="true" class="layerIcon line"></span>Loading zones</label>
  <p id="parkingStatus" role="status" hidden></p>
  <button id="alertsList" type="button">Alerts</button>
 </dialog><dialog id="parkingDialog" aria-labelledby="parkingTitle">
@@ -310,7 +321,7 @@ main.layout,.map-wrap{display:block;position:relative;width:100%;height:100%;min
  <button id="refreshTransit" aria-label="Refresh arrivals">↻</button></div>
  <p class="transit-source">Calgary Transit · Calgary local time</p>
 </dialog>
-<span id="version" aria-label="Version 1.7.0">v1.7.0</span>
+<span id="version" aria-label="Version 1.7.1">v1.7.1</span>
 <script src="./maplibre-gl.js"></script>
 <script>
 'use strict';
@@ -548,7 +559,7 @@ function selectBaseStyle(style){
  map.setLayoutProperty('streets','visibility',style==='1'?'visible':'none');
  if(wasMini!==mini)setMiniatureScene(mini);
  drawnStyle=style;
- arrangeTransit();
+ arrangeTransit();arrangeSnow();
  updateFocus();
  if(map.getLayer('city-buildings')){
   if(wasMini!==mini){
@@ -565,7 +576,7 @@ $('mapStyles').onchange=event=>{
 selectBaseStyle(activeStyle);
 
 function initMap(){if(!window.maplibregl){mapFailure='Map library unavailable.';notify('Map library could not load. Check your connection; the camera list is still available.');return}try{map=new maplibregl.Map({container:'map',attributionControl:false,center:[-114.0719,51.0447],zoom:10,style:standardBase});map.addControl(new maplibregl.NavigationControl({showCompass:false}));$('zoomControls').append($('map').querySelector('.maplibregl-ctrl-zoom-in').parentElement);map.on('load',()=>{map.addSource('cameras',{type:'geojson',data:geo(),cluster:true,clusterMaxZoom:13,clusterRadius:38});map.addLayer({id:'clusters',type:'circle',source:'cameras',filter:['has','point_count'],paint:{'circle-color':'#126d72','circle-radius':['step',['get','point_count'],17,10,22,40,27],'circle-stroke-color':'#ffffff','circle-stroke-width':3}});/* Circles cluster nearby cameras; the directory keeps every camera accessible. */
-map.addLayer({id:'camera-dots',type:'circle',source:'cameras',filter:['!', ['has','point_count']],paint:{'circle-color':'#087b78','circle-radius':9,'circle-stroke-width':3,'circle-stroke-color':'#fff'}});map.addLayer({id:'camera-hit',type:'circle',source:'cameras',filter:['!', ['has','point_count']],paint:{'circle-radius':22,'circle-opacity':0}});map.on('click','clusters',async e=>{if(transitHit(e))return;const f=e.features[0];try{const z=await map.getSource('cameras').getClusterExpansionZoom(f.properties.cluster_id);map.easeTo({center:f.geometry.coordinates,zoom:z})}catch{}});map.on('click','camera-hit',e=>{if(transitHit(e))return;const c=cameras.find(c=>c.id===e.features[0].properties.id);if(c)openCamera(c)});for(const layer of ['clusters','camera-hit']){map.on('mouseenter',layer,()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave',layer,()=>map.getCanvas().style.cursor='')}mapReady=true;selectBaseStyle(activeStyle);map.on('pitch',updateFocus);map.on('zoom',updateFocus);updateRedLights();updateCameraLayer();updateSnowLayer();initParking();initGeolocation();initBuildings();updateTransit();renderRoadMarkers();map.on('rotate',()=>{updateCarRotation();$('north').style.setProperty('--bearing',(-map.getBearing())+'deg')});if(!locationHasStarted)fit()});let warned=false;map.on('error',e=>{if(!warned){warned=true;notify('Some map resources could not load. Camera search and images remain available.')}})}catch(e){console.error('Map initialization failed:',e);map=null;mapFailure='Map needs WebGL. Use the camera list, or enable browser hardware acceleration.';notify('Map unavailable on this browser. Select a camera from the list.');$('sidebar').classList.remove('mobile-hidden')}}
+map.addLayer({id:'camera-dots',type:'circle',source:'cameras',filter:['!', ['has','point_count']],paint:{'circle-color':'#087b78','circle-radius':9,'circle-stroke-width':3,'circle-stroke-color':'#fff'}});map.addLayer({id:'camera-hit',type:'circle',source:'cameras',filter:['!', ['has','point_count']],paint:{'circle-radius':22,'circle-opacity':0}});map.on('click','clusters',async e=>{if(transitHit(e))return;const f=e.features[0];try{const z=await map.getSource('cameras').getClusterExpansionZoom(f.properties.cluster_id);map.easeTo({center:f.geometry.coordinates,zoom:z})}catch{}});map.on('click','camera-hit',e=>{if(transitHit(e))return;const c=cameras.find(c=>c.id===e.features[0].properties.id);if(c)openCamera(c)});for(const layer of ['clusters','camera-hit']){map.on('mouseenter',layer,()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave',layer,()=>map.getCanvas().style.cursor='')}mapReady=true;selectBaseStyle(activeStyle);map.on('pitch',updateFocus);map.on('zoom',updateFocus);updateRedLights();updateCameraLayer();updateSnowLayer();initParking();initGeolocation();initBuildings();updateSnowLayer();updateTransit();renderRoadMarkers();map.on('rotate',()=>{updateCarRotation();$('north').style.setProperty('--bearing',(-map.getBearing())+'deg')});if(!locationHasStarted)fit()});let warned=false;map.on('error',e=>{if(!warned){warned=true;notify('Some map resources could not load. Camera search and images remain available.')}})}catch(e){console.error('Map initialization failed:',e);map=null;mapFailure='Map needs WebGL. Use the camera list, or enable browser hardware acceleration.';notify('Map unavailable on this browser. Select a camera from the list.');$('sidebar').classList.remove('mobile-hidden')}}
 async function load(){if(loadController)loadController.abort();const controller=new AbortController();loadController=controller;$('reload').disabled=true;notify('Loading the complete camera directory…');let timeout=setTimeout(()=>controller.abort(),25000);try{let rows=[],offset=0;while(true){const u=new URL(API);u.searchParams.set('$limit','1000');u.searchParams.set('$offset',offset);u.searchParams.set('$order',':id');const r=await fetch(u,{signal:controller.signal,cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const page=await r.json();if(!Array.isArray(page))throw Error('Unexpected data');rows.push(...page);if(page.length<1000)break;offset+=page.length}const parsed=normalize(rows);if(!parsed.length)throw Error('No camera coordinates');cameras=parsed;try{localStorage.setItem(CACHE,JSON.stringify({rows,saved:Date.now()}))}catch{}filter();if(mapReady&&!locationHasStarted)fit();notify('')}catch(e){if(controller!==loadController)return;if(!cameras.length){try{const c=JSON.parse(localStorage.getItem(CACHE));cameras=normalize(c.rows);filter();notify(`Saved camera directory from ${new Date(c.saved).toLocaleDateString('en-CA')} · Reload to update.`)}catch{notify('Camera data could not load. Check your connection and press the reload button.');$('count').textContent='Directory unavailable'}}else notify('Directory update failed. Keeping the current camera list.')}finally{clearTimeout(timeout);if(controller===loadController)$('reload').disabled=false}}
 function resetApp(){
  $('busStops').checked=$('trainStops').checked=false;
@@ -822,9 +833,16 @@ function resetGeolocation(){
  if(mapReady)initGeolocation();
 }
 
-const snowRoutesUrl='https://data.calgary.ca/resource/4v8s-3kss.geojson';
-let snowRequestInProgress=false;
-
+const snowURL='https://gis.calgary.ca/arcgis/rest/services/pub_CalgaryDotCa/SnowClearingProgress/MapServer/0/query';
+let snowTimer,snowController;
+for(const key of ['busStops','trainStops']){
+ const icon=$(key).nextElementSibling;
+ icon.width=icon.height=64;
+ icon.getContext('2d').putImageData(transitIcon(key==='trainStops'),0,0);
+}
+function arrangeSnow(){
+ if(map.getLayer('snow-status'))map.moveLayer('snow-status',activeStyle==='1'?'city-buildings':activeStyle==='2'?'cartoon-buildings-3d':'mini-cartoon-buildings-3d');
+}
 function updateCameraLayer(){
  if(!mapReady)return;
  const visibility=$('showCameras').checked?'visible':'none';
@@ -835,43 +853,48 @@ function updateCameraLayer(){
 }
 
 async function updateSnowLayer(){
+ clearTimeout(snowTimer);
+ snowController?.abort();
  const enabled=$('showSnowRoutes').checked;
  $('snowDetails').hidden=!enabled;
- if(!mapReady){
-  $('snowStatus').textContent=enabled?'Waiting for the map…':'';
-  return;
- }
- if(map.getLayer('snow-routes')){
-  map.setLayoutProperty('snow-routes','visibility',enabled?'visible':'none');
-  return;
- }
- if(!enabled||snowRequestInProgress)return;
- snowRequestInProgress=true;
- $('snowStatus').textContent='Loading priority routes…';
+ const note=$('snowStatus');
+ if(!enabled){if(mapReady&&map.getLayer('snow-status'))map.setLayoutProperty('snow-status','visibility','none');return}
+ if(!mapReady||document.hidden){note.textContent='Waiting for map…';return}
+ const controller=snowController=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),50000);
+ note.textContent='Checking City records…';
  try{
-  const response=await fetch(snowRoutesUrl);
-  if(!response.ok)throw new Error('Snow routes unavailable');
-  const data=await response.json();
-  if(data.type!=='FeatureCollection'||!data.features?.length)throw new Error('No snow routes returned');
-  if(!map.getSource('snow-routes'))map.addSource('snow-routes',{type:'geojson',data});
-  map.addLayer({
-   id:'snow-routes',type:'line',source:'snow-routes',
-   layout:{visibility:$('showSnowRoutes').checked?'visible':'none','line-cap':'round','line-join':'round'},
-   paint:{
-    'line-color':['match',['to-string',['get','priority']],'1','#1753a0','2','#7537a3','#53636a'],
-    'line-width':['interpolate',['linear'],['zoom'],9,2,15,4],
-    'line-opacity':0.85
-   }
-  },'clusters');
-  $('snowStatus').textContent='';
+  const features=[];
+  for(let offset=0;;offset+=1000){
+   const query=new URLSearchParams({where:'1=1',outFields:'OBJECTID,HOURS_BACK,PRIORITY',outSR:4326,orderByFields:'OBJECTID',resultOffset:offset,resultRecordCount:1000,geometryPrecision:5,f:'geojson'});
+   const response=await fetch(snowURL+'?'+query,{cache:'no-store',signal:controller.signal});
+   if(!response.ok)throw Error();
+   const page=await response.json();
+   if(!Array.isArray(page.features))throw Error();
+   features.push(...page.features);
+   if(page.features.length<1000&&!page.properties?.exceededTransferLimit)break;
+  }
+  if(controller!==snowController||controller.signal.aborted)return;
+  const data={type:'FeatureCollection',features};
+  if(!map.getSource('snow-status')){
+   map.addSource('snow-status',{type:'geojson',data});
+   map.addLayer({id:'snow-status',source:'snow-status',type:'line',layout:{'line-cap':'round','line-join':'round'},paint:{
+    'line-color':['match',['get','PRIORITY'],1,'#e41a1c',2,'#984ea3',0,['match',['get','HOURS_BACK'],1,'#38a800',2,'#ff7f00',[24,48,49],'#00a6ff','transparent'],'transparent'],
+    'line-width':['interpolate',['linear'],['zoom'],9,2,15,5],'line-opacity':0.9}},'clusters');
+   arrangeSnow();
+  }else map.getSource('snow-status').setData(data);
+  map.setLayoutProperty('snow-status','visibility','visible');
+  note.textContent=(features.length?'':'No activity reported. ')+'Checked '+new Date().toLocaleTimeString('en-CA')+' · Checks every minute';
  }catch{
-  $('showSnowRoutes').checked=false;
-  $('snowStatus').textContent='Priority routes could not load. Turn the layer on to retry.';
-  $('snowDetails').hidden=false;
+  if(controller!==snowController)return;
+  if(map.getLayer('snow-status'))map.setLayoutProperty('snow-status','visibility','none');
+  note.textContent='City data unavailable. Retrying in one minute.';
  }finally{
-  snowRequestInProgress=false;
+  clearTimeout(timeout);
+  if(controller===snowController&&$('showSnowRoutes').checked&&!document.hidden)snowTimer=setTimeout(updateSnowLayer,60000);
  }
 }
+document.addEventListener('visibilitychange',()=>{if($('showSnowRoutes').checked)updateSnowLayer()});
 
 $('layersToggle').onclick=()=>$('layersDialog').showModal();
 $('showCameras').onchange=updateCameraLayer;
@@ -1150,7 +1173,7 @@ function installTransit([records,lines,calendar,exceptions]){
  map.addLayer({id:'train-lines',type:'line',source:'train-tracks',layout:{visibility:'none','line-join':'round','line-cap':'round'},
   paint:{'line-color':['match',['get','route'],'201','#d62943','#1671c5'],'line-width':3.5,
    'line-offset':['match',['get','route'],'201',-1.6,1.6]}},'city-buildings');
- arrangeTransit();
+ arrangeTransit();arrangeSnow();
  for(const rail of [false,true]){
   const id=rail?'train-stations':'bus-stops';
   map.addImage(id,transitIcon(rail),{pixelRatio:2});

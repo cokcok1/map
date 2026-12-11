@@ -358,7 +358,7 @@ main.layout,.map-wrap{display:block;position:relative;width:100%;height:100%;min
  <button id="refreshTransit" aria-label="Refresh arrivals">↻</button></div>
  <p class="transit-source">Calgary Transit · Calgary local time</p>
 </dialog>
-<span id="version" aria-label="Version 1.8.2">v1.8.2</span>
+<span id="version" aria-label="Version 1.8.1">v1.8.1</span>
 <script src="./maplibre-gl.js"></script>
 <script>
 'use strict';
@@ -496,24 +496,6 @@ function miniatureLayers(){
     13,['*',height,1.35],16,height];
   }
   layers.push(layer);
-  if(type==='fill-extrusion'){
-   const height=['coalesce',['get','render_height'],8];
-   const base=['coalesce',['get','render_min_height'],0];
-   layers.push({
-    ...layer,id:'mini-window-walls',layout:{visibility:'none'},
-    paint:{
-     'fill-extrusion-pattern':['step',height,'mini-stone',22,'mini-concrete',55,'mini-glass'],
-     'fill-extrusion-height':height,'fill-extrusion-base':base,
-     'fill-extrusion-vertical-gradient':true
-    }
-   },{
-    ...layer,id:'mini-flat-roofs',layout:{visibility:'none'},
-    paint:{
-     'fill-extrusion-color':['step',height,'#dfcfb3',22,'#cfced0',55,'#aec4c9'],
-     'fill-extrusion-height':['+',height,0.4],'fill-extrusion-base':height
-    }
-   });
-  }
   if(id==='woodland'){
    layers.push({
     id:'mini-canopy',type:'fill',source:'city','source-layer':'landcover',
@@ -525,35 +507,6 @@ function miniatureLayers(){
 }
 
 // Seamless canopy texture, confined to mapped woodland below roads and labels.
-function addBuildingTextures(){
- const materials=[
-  {id:'mini-stone',wall:'#deccab',window:'#798b91',glint:'#aea980',trim:'#c1ac8a',glass:false},
-  {id:'mini-concrete',wall:'#c1c2bb',window:'#657e8b',glint:'#99a8ab',trim:'#949fa1',glass:false},
-  {id:'mini-glass',wall:'#7796a2',window:'#557985',glint:'#a1bdc2',trim:'#acc1c4',glass:true}
- ];
- for(const material of materials){
-  if(map.hasImage(material.id))continue;
-  const canvas=document.createElement('canvas');
-  canvas.width=canvas.height=64;
-  const ctx=canvas.getContext('2d');
-  ctx.fillStyle=material.wall;
-  ctx.fillRect(0,0,64,64);
-  for(let floor=0;floor<4;floor++){
-   const y=floor*16;
-   ctx.fillStyle=material.trim;
-   ctx.fillRect(0,y,64,2);
-   for(let bay=0;bay<4;bay++){
-    const x=bay*16;
-    ctx.fillStyle=material.window;
-    ctx.fillRect(x+2,y+3,material.glass?13:10,material.glass?12:9);
-    ctx.fillStyle=material.glint;
-    ctx.fillRect(x+3,y+4,material.glass?10:7,2);
-   }
-  }
-  map.addImage(material.id,ctx.getImageData(0,0,64,64),{pixelRatio:2});
- }
-}
-
 function addCanopy(){
  const canvas=document.createElement('canvas');
  canvas.width=canvas.height=128;
@@ -586,7 +539,7 @@ function setMiniatureScene(enabled){
     tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png']});
   }
   previousLight=map.getLight();
-  map.setLight({anchor:'map',position:[1.3,225,42],color:'#fff5dd',intensity:0.53});
+  map.setLight({anchor:'viewport',position:[1.3,210,39],color:'#fff5dd',intensity:0.46});
   map.setSky({'sky-color':'#58b4ee','horizon-color':'#f8fbec','fog-color':'#d3e9ee',
    'sky-horizon-blend':0.55,'horizon-fog-blend':0.45,'fog-ground-blend':0.15});
   if(!map.getLayer('mini-relief')){
@@ -604,13 +557,6 @@ function setMiniatureScene(enabled){
  }
 }
 function updateFocus(){
- if(activeStyle==='3'&&map.getLayer('mini-window-walls')){
-  const detail=map.getZoom()>=15&&map.getPitch()>=12;
-  for(const [id,visible] of [['mini-cartoon-buildings-3d',!detail],['mini-window-walls',detail],['mini-flat-roofs',detail]]){
-   const visibility=visible?'visible':'none';
-   if(map.getLayoutProperty(id,'visibility')!==visibility)map.setLayoutProperty(id,'visibility',visibility);
-  }
- }
  const focus=activeStyle==='3'&&map.getPitch()>35&&map.getZoom()<16;
  $('map').classList.toggle('mini-focus',focus);
 }
@@ -639,7 +585,7 @@ function selectBaseStyle(style){
  const mini=style==='3';
  const vector=vectorStyles[style];
  if(vector&&!map.getSource('city'))map.addSource('city',cartoonBase.sources.city);
- if(mini){addBuildingTextures();if(!map.hasImage('mini-trees'))addCanopy()}
+ if(mini&&!map.hasImage('mini-trees'))addCanopy();
  if(vector&&!map.getLayer(vector[0].id)){
   for(const layer of vector)map.addLayer(layer,'streets');
  }

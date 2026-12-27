@@ -30,7 +30,8 @@ body.g #glass{display:block}body.g #panel{display:none}body.g::before{display:no
 .ib{position:absolute;top:50%;width:42px;height:42px;margin:-21px 0 0 -21px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#5a5f65,#1b1d1f);border:1px solid #000;box-shadow:0 3px 6px rgba(0,0,0,.6),inset 0 1px 1px rgba(255,255,255,.25);z-index:5}
 #mode{left:33.333%}#zero{left:66.667%}
 #ver{position:absolute;left:66.667%;top:calc(50% + 28px);transform:translateX(-50%);font-size:9px;color:#d5d9dc;z-index:5}
-body.g{background:#08090a}#glass{position:relative;container-type:size}#gw{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100cqw,calc(100cqh*1.8333));aspect-ratio:1100/600}#gw svg{width:100%;height:100%;display:block}#gmapf{display:none;position:absolute;left:8.1818%;top:6.6667%;width:83.636%;height:73.833%;border:0;border-radius:14px;background:#000}#gmapf.on{display:block}.sk{cursor:pointer}.sk:active{opacity:.55}
+body.g{background:#08090a}#glass{position:relative;container-type:size}#gw{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100cqw,calc(100cqh*1.8333));aspect-ratio:1100/600}#gw svg{width:100%;height:100%;display:block}#gmapw{--s:.6;display:none;position:absolute;left:8.1818%;top:6.6667%;width:83.636%;height:73.833%;overflow:hidden;border-radius:14px;background:#000}#gmapw.on{display:block}#gmapf{position:absolute;left:0;top:0;width:calc(100% / var(--s));height:calc(100% / var(--s));border:0;transform:scale(var(--s));transform-origin:0 0}.sk{cursor:pointer}.sk:active{opacity:.55}
+@media (orientation:portrait){#panel{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,1fr)}#mode{left:50%;top:33.333%}#zero{left:50%;top:66.667%}#ver{left:50%;top:calc(66.667% + 28px)}}
 </style>
 </head>
 <body>
@@ -61,7 +62,7 @@ body.g{background:#08090a}#glass{position:relative;container-type:size}#gw{posit
 (function(){
 const $=id=>document.getElementById(id), D=Math.PI/180;
 let mode="steam",off={p:0,r:0},cur={p:0,r:0},sm={p:0,r:0},rollSign=1,mph=false;
-let hdgT=null,hdg=0,spd=0,altM=null,vsMs=0,vsS=0,U=[0,1,0],R={};
+let cmp=null,calOff=0,calSet=false,mv=false,hdgT=null,hdg=0,spd=0,altM=null,vsMs=0,vsS=0,U=[0,1,0],R={};
 try{const s=JSON.parse(localStorage.getItem('pfd2')||'{}');if(s.off)off=s.off;if(s.mode)mode=s.mode}catch(e){}
 const save=()=>{try{localStorage.setItem('pfd2',JSON.stringify({off,mode}))}catch(e){}};
 
@@ -120,7 +121,7 @@ function build(){
  ['asn','ah1','ah2','vsn','ch','cm','cs'].forEach(k=>{const g=R[k],w=document.createElementNS('http://www.w3.org/2000/svg','g');w.setAttribute('filter','url(#ns)');g.parentNode.insertBefore(w,g);w.appendChild(g)});
 }
 
-const G={},VER="v1.3";
+const G={},VER="v1.4";
 function buildG(){
  const T=(x,y,t,z,c='#fff',a='middle',id='')=>`<text ${id?`id="${id}" `:''}x="${x}" y="${y}" font-size="${z}" fill="${c}" text-anchor="${a}" dominant-baseline="central" font-family="Menlo,Consolas,monospace" font-weight="700">${t}</text>`;
  let h='<defs><linearGradient id="gsk" gradientUnits="userSpaceOnUse" x1="0" y1="-900" x2="0" y2="0"><stop offset="0" stop-color="#0a4cb0"/><stop offset="1" stop-color="#3b9fe9"/></linearGradient><linearGradient id="ggd" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="900"><stop offset="0" stop-color="#8f5d2c"/><stop offset="1" stop-color="#3a220d"/></linearGradient><clipPath id="gcs"><rect x="-520" y="-190" width="120" height="380"/></clipPath><clipPath id="gca"><rect x="400" y="-190" width="120" height="380"/></clipPath></defs>';
@@ -152,8 +153,8 @@ function buildG(){
  +kn(44,150,'gkm','M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4')+kn(1056,150,'gkr','M4 12a8 8 0 1 0 3-6.2M4 4v4h4')
  +'<circle cx="44" cy="250" r="14" fill="url(#gkn)" stroke="#000"/><circle cx="1056" cy="250" r="14" fill="url(#gkn)" stroke="#000"/>'
  +T(1056,200,VER,13,'#9aa0a6')+k;
- $('glass').innerHTML='<div id="gw"><svg viewBox="0 0 1100 600" preserveAspectRatio="xMidYMid meet">'+dev+'</svg><iframe id="gmapf" title="map" allow="geolocation" referrerpolicy="no-referrer-when-downgrade"></iframe></div>';
- let loaded=false;$('gkmap').onclick=()=>{const f=$('gmapf'),on=!f.classList.contains('on');if(on&&!loaded){f.src='https://cokcok1.github.io/map/';loaded=true}f.classList.toggle('on',on);$('gkmap').querySelector('path').setAttribute('fill',on?'#0ff':'#c9cdd1')};
+ $('glass').innerHTML='<div id="gw"><svg viewBox="0 0 1100 600" preserveAspectRatio="xMidYMid meet">'+dev+'</svg><div id="gmapw"><iframe id="gmapf" title="map" allow="geolocation" referrerpolicy="no-referrer-when-downgrade"></iframe></div></div>';
+ let loaded=false;$('gkmap').onclick=()=>{const f=$('gmapf'),w=$('gmapw'),on=!w.classList.contains('on');if(on&&!loaded){f.src='https://cokcok1.github.io/map/';loaded=true}w.classList.toggle('on',on);$('gkmap').querySelector('path').setAttribute('fill',on?'#0ff':'#c9cdd1')};
  $('gkm').onclick=()=>$('mode').click();$('gkr').onclick=()=>$('zero').click();
  [['hz','ghz'],['rl','grl'],['sp','gsp'],['sv','gsv'],['ap','gap'],['av','gav'],['hd','ghd'],['hv','ghv'],['vs','gvs'],['t1','gt1'],['t2','gt2'],['t3','gt3']].forEach(([k,i])=>G[k]=$(i));
 }
@@ -200,7 +201,7 @@ function onOri(e){
  const rt=[Math.cos(t),-Math.sin(t),0];
  cur.p=Math.asin(Math.max(-1,Math.min(1,-U[2])))/D;
  cur.r=Math.asin(Math.max(-1,Math.min(1,U[0]*rt[0]+U[1]*rt[1])))/D;
- if(e.webkitCompassHeading!=null)hdgT=e.webkitCompassHeading;
+ if(e.webkitCompassHeading!=null){cmp=e.webkitCompassHeading;if(!mv)hdgT=(cmp+calOff+360)%360}
 }
 let lastA=null,lastT=0;
 function onPos(p){
@@ -208,7 +209,8 @@ function onPos(p){
  if(c.speed!=null&&c.speed>=0)spd=c.speed*3.6;
  if(c.altitude!=null){altM=c.altitude;const n=p.timestamp/1000;
   if(lastA!=null&&n>lastT)vsMs+=(((c.altitude-lastA)/(n-lastT))-vsMs)*.3;lastA=c.altitude;lastT=n}
- if(hdgT==null&&c.heading!=null&&c.speed>1)hdgT=c.heading;
+ mv=c.speed!=null&&c.speed>=2.5;
+ if(mv&&c.heading!=null&&!isNaN(c.heading)){hdgT=c.heading;if(cmp!=null){const d=((c.heading-cmp+540)%360)-180;calOff=calSet?calOff+(d-calOff)*.2:d;calSet=true}}
 }
 $('zero').onclick=()=>{off={p:cur.p,r:cur.r};save()};
 

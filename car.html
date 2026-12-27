@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#6f7276">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+*{-webkit-touch-callout:none;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
 html,body{height:100%;margin:0;overflow:hidden;background:#6f7276;font-family:system-ui,-apple-system,sans-serif}
 body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
 background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");background-color:#7b7e82}
@@ -32,6 +32,7 @@ body.g #glass{display:block}body.g #panel{display:none}body.g::before{display:no
 #ver{position:absolute;left:66.667%;top:calc(50% + 28px);transform:translateX(-50%);font-size:9px;color:#d5d9dc;z-index:5}
 body.g{background:#08090a}#glass{position:relative;container-type:size}#gw{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100cqw,calc(100cqh*1.8333));aspect-ratio:1100/600}#gw svg{width:100%;height:100%;display:block}#gmapw{--s:.6;display:none;position:absolute;left:8.1818%;top:6.6667%;width:83.636%;height:73.833%;overflow:hidden;border-radius:14px;background:#000}#gmapw.on{display:block}#gmapf{position:absolute;left:0;top:0;width:calc(100% / var(--s));height:calc(100% / var(--s));border:0;transform:scale(var(--s));transform-origin:0 0}.sk{cursor:pointer}.sk:active{opacity:.55}
 @media (orientation:portrait){#panel{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,1fr)}#mode{left:50%;top:33.333%}#zero{left:50%;top:66.667%}#ver{left:50%;top:calc(66.667% + 28px)}}
+.ib.fl{background:radial-gradient(circle at 35% 30%,#3fcf5a,#145a22)}#toast{position:fixed;left:50%;bottom:9%;transform:translateX(-50%);background:rgba(0,0,0,.8);color:#fff;padding:8px 16px;border-radius:20px;font-size:14px;z-index:20;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}#toast.on{opacity:1}
 </style>
 </head>
 <body>
@@ -57,14 +58,15 @@ body.g{background:#08090a}#glass{position:relative;container-type:size}#gw{posit
 <button class="ib" id="mode"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#e8eaec" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/></svg></button><button class="ib" id="zero"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#e8eaec" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/></svg></button><span id="ver"></span>
 </div>
 <div id="glass"></div>
+<div id="toast"></div>
 
 <script>
 (function(){
 const $=id=>document.getElementById(id), D=Math.PI/180;
 let mode="steam",off={p:0,r:0},cur={p:0,r:0},sm={p:0,r:0},rollSign=1,mph=false;
-let cmp=null,calOff=0,calSet=false,mv=false,hdgT=null,hdg=0,spd=0,altM=null,vsMs=0,vsS=0,U=[0,1,0],R={};
-try{const s=JSON.parse(localStorage.getItem('pfd2')||'{}');if(s.off)off=s.off;if(s.mode)mode=s.mode}catch(e){}
-const save=()=>{try{localStorage.setItem('pfd2',JSON.stringify({off,mode}))}catch(e){}};
+let gotOri=false,lastSv=0,cmp=null,calOff=0,calSet=false,mv=false,hdgT=null,hdg=0,spd=0,altM=null,vsMs=0,vsS=0,U=[0,1,0],R={};
+try{const s=JSON.parse(localStorage.getItem('pfd2')||'{}');if(s.off)off=s.off;if(s.mode)mode=s.mode;if(s.cal!=null){calOff=s.cal;calSet=true;if(Date.now()-lastSv>5000){lastSv=Date.now();save()}}}catch(e){}
+const save=()=>{try{localStorage.setItem('pfd2',JSON.stringify({off,mode,cal:calSet?calOff:null}))}catch(e){}};
 
 const P=(a,r)=>[r*Math.sin(a*D),-r*Math.cos(a*D)];
 const tk=(a,r1,r2,w,c='#fff')=>`<line x1="0" y1="${-r1}" x2="0" y2="${-r2}" transform="rotate(${a})" stroke="${c}" stroke-width="${w}"/>`;
@@ -121,7 +123,7 @@ function build(){
  ['asn','ah1','ah2','vsn','ch','cm','cs'].forEach(k=>{const g=R[k],w=document.createElementNS('http://www.w3.org/2000/svg','g');w.setAttribute('filter','url(#ns)');g.parentNode.insertBefore(w,g);w.appendChild(g)});
 }
 
-const G={},VER="v1.4";
+const G={},VER="v1.5";
 function buildG(){
  const T=(x,y,t,z,c='#fff',a='middle',id='')=>`<text ${id?`id="${id}" `:''}x="${x}" y="${y}" font-size="${z}" fill="${c}" text-anchor="${a}" dominant-baseline="central" font-family="Menlo,Consolas,monospace" font-weight="700">${t}</text>`;
  let h='<defs><linearGradient id="gsk" gradientUnits="userSpaceOnUse" x1="0" y1="-900" x2="0" y2="0"><stop offset="0" stop-color="#0a4cb0"/><stop offset="1" stop-color="#3b9fe9"/></linearGradient><linearGradient id="ggd" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="900"><stop offset="0" stop-color="#8f5d2c"/><stop offset="1" stop-color="#3a220d"/></linearGradient><clipPath id="gcs"><rect x="-520" y="-190" width="120" height="380"/></clipPath><clipPath id="gca"><rect x="400" y="-190" width="120" height="380"/></clipPath></defs>';
@@ -155,7 +157,7 @@ function buildG(){
  +T(1056,200,VER,13,'#9aa0a6')+k;
  $('glass').innerHTML='<div id="gw"><svg viewBox="0 0 1100 600" preserveAspectRatio="xMidYMid meet">'+dev+'</svg><div id="gmapw"><iframe id="gmapf" title="map" allow="geolocation" referrerpolicy="no-referrer-when-downgrade"></iframe></div></div>';
  let loaded=false;$('gkmap').onclick=()=>{const f=$('gmapf'),w=$('gmapw'),on=!w.classList.contains('on');if(on&&!loaded){f.src='https://cokcok1.github.io/map/';loaded=true}w.classList.toggle('on',on);$('gkmap').querySelector('path').setAttribute('fill',on?'#0ff':'#c9cdd1')};
- $('gkm').onclick=()=>$('mode').click();$('gkr').onclick=()=>$('zero').click();
+ $('gkm').onclick=()=>$('mode').click();bindReset($('gkr'));
  [['hz','ghz'],['rl','grl'],['sp','gsp'],['sv','gsv'],['ap','gap'],['av','gav'],['hd','ghd'],['hv','ghv'],['vs','gvs'],['t1','gt1'],['t2','gt2'],['t3','gt3']].forEach(([k,i])=>G[k]=$(i));
 }
 function renderG(){
@@ -164,7 +166,7 @@ function renderG(){
  G.sp.setAttribute('transform',`translate(0 ${spd*2.2})`);G.sv.textContent=Math.round(spd);
  G.ap.setAttribute('transform',`translate(0 ${(altM||0)*2.2})`);G.av.textContent=altM==null?'---':Math.round(altM);
  G.hd.setAttribute('transform',`rotate(${-hdg})`);G.hv.textContent=hs+'°';
- G.vs.textContent='VS '+(vsS>=0?'+':'')+vsS.toFixed(1);
+ G.vs.textContent='VS '+(vsd()>=0?'+':'')+vsd().toFixed(1);
  G.t1.textContent='GS '+Math.round(spd)+' KM/H';G.t2.textContent='TRK '+hs+'°';
  const n=new Date();G.t3.textContent='LCL '+z(n.getHours())+':'+z(n.getMinutes())+':'+z(n.getSeconds());
 }
@@ -187,14 +189,14 @@ function render(){
  if(hdgT!=null){const d=((hdgT-hdg+540)%360)-180;hdg=(hdg+d*.2+360)%360}
  R.hic.setAttribute('transform',`rotate(${-hdg})`);
  R.hid.textContent=hdgT==null?'---':String(Math.round(hdg)%360).padStart(3,'0')+'°';
- vsS+=(vsMs-vsS)*.1;const vm=mph?2:5,vv=mph?vsS*196.85/1000:vsS;
+ vsS+=(vsMs-vsS)*.1;const vm=mph?2:5,vv=mph?vsd()*196.85/1000:vsd();
  R.vsn.setAttribute('transform',`rotate(${270+Math.max(-vm,Math.min(vm,vv))/vm*165})`);
  if(mode==="glass")renderG();
  requestAnimationFrame(render);
 }
 
 function onOri(e){
- if(e.beta==null||e.gamma==null)return;
+ if(e.beta==null||e.gamma==null)return;gotOri=true;
  const b=e.beta*D,g=e.gamma*D;
  U=[-Math.cos(b)*Math.sin(g),Math.sin(b),Math.cos(b)*Math.cos(g)];
  const ang=(screen.orientation&&screen.orientation.angle!=null)?screen.orientation.angle:(window.orientation||0),t=ang*D;
@@ -208,11 +210,21 @@ function onPos(p){
  const c=p.coords;
  if(c.speed!=null&&c.speed>=0)spd=c.speed*3.6;
  if(c.altitude!=null){altM=c.altitude;const n=p.timestamp/1000;
-  if(lastA!=null&&n>lastT)vsMs+=(((c.altitude-lastA)/(n-lastT))-vsMs)*.3;lastA=c.altitude;lastT=n}
- mv=c.speed!=null&&c.speed>=2.5;
+  if(lastA!=null&&n>lastT)vsMs+=(((c.altitude-lastA)/(n-lastT))-vsMs)*.12;lastA=c.altitude;lastT=n}
+ mv=c.speed!=null&&c.speed>=2.5;if(c.speed!=null&&c.speed<0.8)vsMs=0;
  if(mv&&c.heading!=null&&!isNaN(c.heading)){hdgT=c.heading;if(cmp!=null){const d=((c.heading-cmp+540)%360)-180;calOff=calSet?calOff+(d-calOff)*.2:d;calSet=true}}
 }
-$('zero').onclick=()=>{off={p:cur.p,r:cur.r};save()};
+const vsd=()=>Math.abs(vsS)<0.3?0:vsS;
+let tt;function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),1600)}
+function doZero(){
+ if(!gotOri){toast('未收到動作感應器數據，請先撳「開始」並允許');return}
+ off={p:cur.p,r:cur.r};vsMs=0;vsS=0;lastA=null;save();toast('已歸零');
+ const z=$('zero');z.classList.add('fl');setTimeout(()=>z.classList.remove('fl'),350)}
+function bindReset(el){let t=null,lg=false;
+ el.addEventListener('pointerdown',()=>{lg=false;t=setTimeout(()=>{lg=true;calSet=false;calOff=0;save();toast('指南針已重設，行車時會自動重新校正')},900)});
+ const end=()=>clearTimeout(t);['pointerup','pointerleave','pointercancel'].forEach(n=>el.addEventListener(n,end));
+ el.addEventListener('click',()=>{if(lg){lg=false;return}doZero()})}
+bindReset($('zero'));
 
 async function start(){
  const m=$('msg');m.textContent='';

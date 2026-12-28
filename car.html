@@ -33,7 +33,7 @@ body.g #glass{display:block}body.g #panel{display:none}body.g::before{display:no
 body.g{background:#08090a}#glass{position:relative;container-type:size}#gw{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100cqw,calc(100cqh*1.8333));aspect-ratio:1100/600}#gw svg{width:100%;height:100%;display:block}#gmapw{--s:.6;display:none;position:absolute;left:8.1818%;top:6.6667%;width:83.636%;height:73.833%;overflow:hidden;border-radius:14px;background:#000}#gmapw.on{display:block}#gmapf{position:absolute;left:0;top:0;width:calc(100% / var(--s));height:calc(100% / var(--s));border:0;transform:scale(var(--s));transform-origin:0 0}.sk{cursor:pointer}.sk:active{opacity:.55}
 @media (orientation:portrait){#panel{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,1fr)}#mode{left:50%;top:33.333%}#zero{left:50%;top:66.667%}#ver{left:50%;top:calc(66.667% + 28px)}}
 .ib.fl{background:radial-gradient(circle at 35% 30%,#3fcf5a,#145a22)}#toast{position:fixed;left:50%;bottom:9%;transform:translateX(-50%);background:rgba(0,0,0,.8);color:#fff;padding:8px 16px;border-radius:20px;font-size:14px;z-index:20;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}#toast.on{opacity:1}
-body.n::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:6;background:rgba(60,28,0,.5)}
+.lp{display:none}body.n .lp{display:block}body.n:not(.g){background-color:#4c4f53}body.n #glass{filter:brightness(.78)}
 </style>
 </head>
 <body>
@@ -47,7 +47,7 @@ body.n::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:6;ba
 <linearGradient id="sky" gradientUnits="userSpaceOnUse" x1="0" y1="-120" x2="0" y2="0"><stop offset="0" stop-color="#1c64b0"/><stop offset="1" stop-color="#86cdf7"/></linearGradient>
 <linearGradient id="gnd" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="120"><stop offset="0" stop-color="#b07a3e"/><stop offset="1" stop-color="#46290f"/></linearGradient>
 <filter id="ns" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="2" dy="4" stdDeviation="2.2" flood-color="#000" flood-opacity=".65"/></filter>
-</defs></svg>
+<radialGradient id="lg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd9a0" stop-opacity=".6"/><stop offset=".45" stop-color="#ffbb66" stop-opacity=".22"/><stop offset="1" stop-color="#ff9a33" stop-opacity="0"/></radialGradient><clipPath id="fcl"><circle r="92"/></clipPath></defs></svg>
 <div id="start">
  <h1>車載飛機儀錶板</h1>
  <p>把 iPhone 固定喺車上，螢幕朝向司機。撳「開始」後允許動作感應器同定位。首次請停喺平地，再撳「歸零」。</p>
@@ -75,7 +75,7 @@ const tx=(x,y,s,z,c='#fff',w='400')=>`<text x="${x}" y="${y}" font-size="${z}" f
 const tp=(a,r,s,z,c,w)=>{const [x,y]=P(a,r);return tx(x.toFixed(1),y.toFixed(1),s,z,c,w)};
 const arc=(r,a0,a1,c,w)=>{const [x0,y0]=P(a0,r),[x1,y1]=P(a1,r);return `<path d="M${x0} ${y0} A${r} ${r} 0 ${a1-a0>180?1:0} 1 ${x1} ${y1}" fill="none" stroke="${c}" stroke-width="${w}"/>`};
 const scr=(x,y)=>`<circle cx="${x}" cy="${y}" r="5" fill="url(#sc)" stroke="#111"/><path d="M-3.2 0H3.2" transform="translate(${x} ${y}) rotate(${(x*7+y*3)%90})" stroke="#111" stroke-width="1.3"/>`;
-const dial=(i)=>`<svg viewBox="-116 -116 232 232"><circle r="104" fill="url(#bz)"/><circle r="100" fill="url(#bz2)" stroke="#000" stroke-width="1.5"/><circle r="94" fill="#000"/>${[[-1,-1],[1,-1],[-1,1],[1,1]].map(([x,y])=>scr(x*100,y*100)).join('')}<circle r="92" fill="url(#fc)"/>${i}<circle r="92" fill="url(#vg)"/><path class="gl" d="M-80 -38 A88 88 0 0 1 80 -38 Q0 -78 -80 -38Z" fill="url(#gl)"/><g class="fg" style="display:none"><path d="M-27 -66h54v20h-54z" fill="#d11" stroke="#fff" stroke-width="1.5"/>${tx(0,-56,'OFF',12,'#fff','700')}</g><circle r="92" fill="none" stroke="#fff" stroke-opacity=".12"/></svg>`;
+const dial=(i)=>`<svg viewBox="-116 -116 232 232"><circle r="104" fill="url(#bz)"/><circle r="100" fill="url(#bz2)" stroke="#000" stroke-width="1.5"/><circle r="94" fill="#000"/>${[[-1,-1],[1,-1],[-1,1],[1,1]].map(([x,y])=>scr(x*100,y*100)).join('')}<circle r="92" fill="url(#fc)"/>${i}<g class="lp" clip-path="url(#fcl)"><circle r="92" fill="#000" fill-opacity=".38"/>${[[-1,-1],[1,-1],[-1,1],[1,1]].map(([x,y])=>`<circle cx="${x*62}" cy="${y*62}" r="82" fill="url(#lg)" style="mix-blend-mode:screen"/><circle cx="${x*62}" cy="${y*62}" r="3" fill="#fff4d0"/>`).join('')}</g><circle r="92" fill="url(#vg)"/><path class="gl" d="M-80 -38 A88 88 0 0 1 80 -38 Q0 -78 -80 -38Z" fill="url(#gl)"/><g class="fg" style="display:none"><path d="M-27 -66h54v20h-54z" fill="#d11" stroke="#fff" stroke-width="1.5"/>${tx(0,-56,'OFF',12,'#fff','700')}</g><circle r="92" fill="none" stroke="#fff" stroke-opacity=".12"/></svg>`;
 
 function build(){
  // 1 airspeed
@@ -124,7 +124,7 @@ function build(){
  ['asn','ah1','ah2','vsn','ch','cm','cs'].forEach(k=>{const g=R[k],w=document.createElementNS('http://www.w3.org/2000/svg','g');w.setAttribute('filter','url(#ns)');g.parentNode.insertBefore(w,g);w.appendChild(g)});
 }
 
-const G={},VER="v1.6";
+const G={},VER="v1.7";
 function buildG(){
  const T=(x,y,t,z,c='#fff',a='middle',id='')=>`<text ${id?`id="${id}" `:''}x="${x}" y="${y}" font-size="${z}" fill="${c}" text-anchor="${a}" dominant-baseline="central" font-family="Menlo,Consolas,monospace" font-weight="700">${t}</text>`;
  let h='<defs><linearGradient id="gsk" gradientUnits="userSpaceOnUse" x1="0" y1="-900" x2="0" y2="0"><stop offset="0" stop-color="#0a4cb0"/><stop offset="1" stop-color="#3b9fe9"/></linearGradient><linearGradient id="ggd" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="900"><stop offset="0" stop-color="#8f5d2c"/><stop offset="1" stop-color="#3a220d"/></linearGradient><clipPath id="gcs"><rect x="-520" y="-190" width="120" height="380"/></clipPath><clipPath id="gca"><rect x="400" y="-190" width="120" height="380"/></clipPath></defs>';
@@ -247,7 +247,7 @@ async function start(){
   requestAnimationFrame(render);
  }catch(e){m.textContent='無法啟動：'+e.message+'（需要 HTTPS 網址，例如 GitHub Pages）'}
 }
-const nt=()=>{const d=new Date(),m=d.getMonth(),h=d.getHours()+d.getMinutes()/60,su=m>=4&&m<=8,a=su?21.5:17,b=su?5.5:8;document.body.classList.toggle('n',h>=a||h<b)};nt();setInterval(nt,60000);build();buildG();$('ver').textContent=VER;$('mode').onclick=()=>setMode(mode==='glass'?'steam':'glass');setMode(mode);
+const mq=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):{matches:false},nt=()=>document.body.classList.toggle('n',mq.matches);nt();mq.addEventListener&&mq.addEventListener('change',nt);build();buildG();$('ver').textContent=VER;$('mode').onclick=()=>setMode(mode==='glass'?'steam':'glass');setMode(mode);
 $('go').onclick=start;
 })();
 </script>

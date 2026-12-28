@@ -34,6 +34,12 @@ body.g{background:#08090a}#glass{position:relative;container-type:size}#gw{posit
 @media (orientation:portrait){#panel{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,1fr)}#mode{left:50%;top:33.333%}#zero{left:50%;top:66.667%}#ver{left:50%;top:calc(66.667% + 28px)}}
 .ib.fl{background:radial-gradient(circle at 35% 30%,#3fcf5a,#145a22)}#toast{position:fixed;left:50%;bottom:9%;transform:translateX(-50%);background:rgba(0,0,0,.8);color:#fff;padding:8px 16px;border-radius:20px;font-size:14px;z-index:20;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}#toast.on{opacity:1}
 .lp{display:none}body.n .lp{display:block}body.n:not(.g){background-color:#4c4f53}body.n #glass{filter:brightness(.78)}
+#gtrip{display:none;position:absolute;left:8.1818%;top:6.6667%;width:83.636%;height:73.833%;border-radius:14px;background:#050607;color:#fff;font-family:Menlo,Consolas,monospace;container-type:size;overflow:hidden}#gtrip.on{display:block}
+#gtrip .th{position:absolute;left:3cqw;top:2.5cqh;font-size:3.2cqw;color:#0ff}
+#gtrip .tg{position:absolute;left:3cqw;right:3cqw;top:12cqh;bottom:17cqh;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:2cqw}
+#gtrip .tg>div{border:1px solid #333;border-radius:8px;padding:1.5cqh 1.5cqw;display:flex;flex-direction:column;justify-content:space-between}
+#gtrip i{font-style:normal;font-size:2.6cqw;color:#0ff}#gtrip span{font-size:5.6cqw;font-weight:700;text-align:right}
+#trst{position:absolute;right:3cqw;bottom:3cqh;font-size:2.6cqw;padding:1.2cqh 2.5cqw}
 </style>
 </head>
 <body>
@@ -124,7 +130,7 @@ function build(){
  ['asn','ah1','ah2','vsn','ch','cm','cs'].forEach(k=>{const g=R[k],w=document.createElementNS('http://www.w3.org/2000/svg','g');w.setAttribute('filter','url(#ns)');g.parentNode.insertBefore(w,g);w.appendChild(g)});
 }
 
-const G={},VER="v1.7";
+const G={},VER="v1.8";
 function buildG(){
  const T=(x,y,t,z,c='#fff',a='middle',id='')=>`<text ${id?`id="${id}" `:''}x="${x}" y="${y}" font-size="${z}" fill="${c}" text-anchor="${a}" dominant-baseline="central" font-family="Menlo,Consolas,monospace" font-weight="700">${t}</text>`;
  let h='<defs><linearGradient id="gsk" gradientUnits="userSpaceOnUse" x1="0" y1="-900" x2="0" y2="0"><stop offset="0" stop-color="#0a4cb0"/><stop offset="1" stop-color="#3b9fe9"/></linearGradient><linearGradient id="ggd" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="900"><stop offset="0" stop-color="#8f5d2c"/><stop offset="1" stop-color="#3a220d"/></linearGradient><clipPath id="gcs"><rect x="-520" y="-190" width="120" height="380"/></clipPath><clipPath id="gca"><rect x="400" y="-190" width="120" height="380"/></clipPath></defs>';
@@ -147,8 +153,8 @@ function buildG(){
  h+='<g stroke="#fff" stroke-width="2">'+[-3,-2,-1,0,1,2,3].map(v=>`<line x1="530" x2="${v?542:550}" y1="${-v*45}" y2="${-v*45}"/>`).join('')+'</g><polygon id="gvp" points="528,0 542,-8 542,8" fill="#ff4df0"/>';
  h+='<rect x="-560" y="-270" width="1120" height="38" fill="#000" fill-opacity="1"/>'+T(-440,-251,'GS 0 KM/H',22,'#0f0','middle','gt1')+T(0,-251,'TRK ---',22,'#ff4df0','middle','gt2')+T(440,-251,'LCL --:--:--',22,'#fff','middle','gt3');
   const kn=(cx,cy,id,ic)=>`<g id="${id}" class="sk"><circle cx="${cx}" cy="${cy}" r="28" fill="url(#gkn)" stroke="#000" stroke-width="2"/><g transform="translate(${cx-14} ${cy-14}) scale(1.17)" fill="none" stroke="#e8eaec" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${ic}"/></g></g>`;
- const lb=['','INSET','','','OBS','CDI','','XPDR','','TMR/REF','NRST','MAP'];
- let k='';lb.forEach((t,i)=>{const x=86+i*78;k+=`<g class="sk"${i===11?' id="gkmap"':''}><rect x="${x}" y="516" width="70" height="56" rx="8" fill="url(#gkn)" stroke="#000" stroke-width="2"/><path d="M${x+22} ${554} L${x+35} ${532} L${x+48} ${554}Z" fill="#c9cdd1"/>${T(x+35,504,t,12,'#aeb3b8')}</g>`});
+ const lb=['','INSET','','','OBS','CDI','','XPDR','','TMR/REF','TRIP','MAP'];
+ let k='';lb.forEach((t,i)=>{const x=86+i*78;k+=`<g class="sk"${i===11?' id="gkmap"':i===10?' id="gktrip"':''}><rect x="${x}" y="516" width="70" height="56" rx="8" fill="url(#gkn)" stroke="#000" stroke-width="2"/><path d="M${x+22} ${554} L${x+35} ${532} L${x+48} ${554}Z" fill="#c9cdd1"/>${T(x+35,504,t,12,'#aeb3b8')}</g>`});
  const dev='<defs><linearGradient id="gpl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c2e31"/><stop offset="1" stop-color="#111213"/></linearGradient><radialGradient id="gkn" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#6a6e73"/><stop offset="1" stop-color="#1a1b1d"/></radialGradient><clipPath id="gscr"><rect x="90" y="40" width="920" height="443" rx="16"/></clipPath></defs>'
  +'<rect x="2" y="2" width="1096" height="596" rx="30" fill="url(#gpl)" stroke="#3a3c40" stroke-width="3"/><rect x="80" y="30" width="940" height="463" rx="22" fill="#000" stroke="#44474b" stroke-width="2"/>'
  +T(550,16,'CAR  PFD',13,'#80868c')
@@ -157,8 +163,13 @@ function buildG(){
  +kn(44,150,'gkm','M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4')+kn(1056,150,'gkr','M4 12a8 8 0 1 0 3-6.2M4 4v4h4')
  +'<circle cx="44" cy="250" r="14" fill="url(#gkn)" stroke="#000"/><circle cx="1056" cy="250" r="14" fill="url(#gkn)" stroke="#000"/>'
  +T(1056,200,VER,13,'#9aa0a6')+k;
- $('glass').innerHTML='<div id="gw"><svg viewBox="0 0 1100 600" preserveAspectRatio="xMidYMid meet">'+dev+'</svg><div id="gmapw"><iframe id="gmapf" title="map" allow="geolocation" referrerpolicy="no-referrer-when-downgrade"></iframe></div></div>';
- let loaded=false;$('gkmap').onclick=()=>{const f=$('gmapf'),w=$('gmapw'),on=!w.classList.contains('on');if(on&&!loaded){f.src='https://cokcok1.github.io/map/';loaded=true}w.classList.toggle('on',on);$('gkmap').querySelector('path').setAttribute('fill',on?'#0ff':'#c9cdd1')};
+ $('glass').innerHTML='<div id="gw"><svg viewBox="0 0 1100 600" preserveAspectRatio="xMidYMid meet">'+dev+'</svg><div id="gmapw"><iframe id="gmapf" title="map" allow="geolocation" referrerpolicy="no-referrer-when-downgrade"></iframe></div><div id="gtrip"><b class="th">TRIP COMPUTER</b><div class="tg">'+[['DIST · km','td'],['MOVING','tm'],['STOPPED','ts'],['AVG · km/h','ta'],['MAX · km/h','tx'],['CLIMB · m','tc']].map(([l,i])=>`<div><i>${l}</i><span id="${i}">--</span></div>`).join('')+'</div><button id="trst">長按重設行程</button></div></div>';
+ let loaded=false;tripOn=false;
+ const lit=(id,on)=>$(id).querySelector('path').setAttribute('fill',on?'#0ff':'#c9cdd1');
+ $('gkmap').onclick=()=>{const w=$('gmapw'),on=!w.classList.contains('on');if(on&&!loaded){$('gmapf').src='https://cokcok1.github.io/map/';loaded=true}w.classList.toggle('on',on);lit('gkmap',on);if(on){tripOn=false;$('gtrip').classList.remove('on');lit('gktrip',false)}};
+ $('gktrip').onclick=()=>{tripOn=!tripOn;$('gtrip').classList.toggle('on',tripOn);lit('gktrip',tripOn);if(tripOn){updTrip();$('gmapw').classList.remove('on');lit('gkmap',false)}};
+ setInterval(()=>{if(tripOn)updTrip()},500);
+ (()=>{const b=$('trst');let t=null;const end=()=>clearTimeout(t);b.addEventListener('pointerdown',()=>{t=setTimeout(()=>{trip={d:0,mt:0,st:0,mx:0,up:0,dn:0,ra:null};tripLast=null;try{localStorage.setItem('pfdTrip',JSON.stringify(trip))}catch(e){}updTrip();toast('行程已重設')},800)});['pointerup','pointerleave','pointercancel'].forEach(n=>b.addEventListener(n,end))})();
  $('gkm').onclick=()=>$('mode').click();bindReset($('gkr'));
  [['hz','ghz'],['rl','grl'],['sp','gsp'],['sv','gsv'],['ap','gap'],['av','gav'],['hd','ghd'],['hv','ghv'],['vs','gvs'],['t1','gt1'],['t2','gt2'],['t3','gt3'],['vp','gvp']].forEach(([k,i])=>G[k]=$(i));
 }
@@ -212,7 +223,20 @@ function onOri(e){
  if(e.webkitCompassHeading!=null){cmp=e.webkitCompassHeading;if(!mv)hdgT=(cmp+calOff+360)%360}
 }
 let lastA=null,lastT=0;
-function onPos(p){lastFix=Date.now();
+let tripOn=false,trip={d:0,mt:0,st:0,mx:0,up:0,dn:0,ra:null},tripLast=null,tripSave=0;
+try{const q=JSON.parse(localStorage.getItem('pfdTrip')||'null');if(q&&typeof q.d==='number')trip=q}catch(e){}
+const hav=(a,b,c,d)=>{const r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,h=Math.sin(x/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)**2;return 12742000*Math.asin(Math.sqrt(h))};
+function tripStep(p){const c=p.coords,T=trip,t=p.timestamp/1000;
+ if(c.accuracy>60)return;
+ if(tripLast){const dt=t-tripLast.t;if(dt>0&&dt<30){const v=c.speed!=null&&c.speed>=0?c.speed:0;if(v>=1){T.mt+=dt;T.d+=hav(tripLast.la,tripLast.lo,c.latitude,c.longitude)}else T.st+=dt}}
+ tripLast={t,la:c.latitude,lo:c.longitude};
+ if(c.speed!=null&&c.speed*3.6>T.mx)T.mx=c.speed*3.6;
+ if(c.altitude!=null){if(T.ra==null)T.ra=c.altitude;else{const d=c.altitude-T.ra;if(d>=5){T.up+=d;T.ra=c.altitude}else if(d<=-5){T.dn-=d;T.ra=c.altitude}}}
+ if(Date.now()-tripSave>5000){tripSave=Date.now();try{localStorage.setItem('pfdTrip',JSON.stringify(T))}catch(e){}}}
+function updTrip(){const T=trip,z=v=>String(v).padStart(2,'0'),f=s=>{s=Math.floor(s);return z(Math.floor(s/3600))+':'+z(Math.floor(s/60)%60)+':'+z(s%60)};
+ $('td').textContent=(T.d/1000).toFixed(1);$('tm').textContent=f(T.mt);$('ts').textContent=f(T.st);
+ $('ta').textContent=T.mt>5?Math.round(T.d/T.mt*3.6):'--';$('tx').textContent=Math.round(T.mx);$('tc').textContent='+'+Math.round(T.up)+'/-'+Math.round(T.dn)}
+function onPos(p){lastFix=Date.now();tripStep(p);
  const c=p.coords;
  if(c.speed!=null&&c.speed>=0)spd=c.speed*3.6;
  if(c.altitude!=null){altM=c.altitude;const n=p.timestamp/1000;

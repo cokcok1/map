@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>車載飛機儀錶板</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="飛機儀錶">
+<meta name="theme-color" content="#6f7276">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+*{-webkit-touch-callout:none;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{height:100%;margin:0;overflow:hidden;background:#6f7276;font-family:system-ui,-apple-system,sans-serif}
+body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");background-color:#7b7e82}
+#panel{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:0;padding:0}
+.d{min-width:0;min-height:0;display:flex;align-items:center;justify-content:center}
+.d svg{width:100%;height:100%;filter:drop-shadow(0 6px 7px rgba(0,0,0,.6))}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(120% 90% at 25% 8%,rgba(255,255,255,.2),rgba(0,0,0,.5) 100%)}
+button{background:#2a2d30;color:#eee;border:1px solid #111;border-radius:8px;padding:8px 14px;font:inherit;font-size:14px}
+button:active{background:#444}
+#start{position:fixed;inset:0;background:#15171a;color:#eee;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:9;text-align:center;padding:24px}
+#start h1{margin:0;font-size:26px}#start p{color:#a8b0b6;max-width:30em;line-height:1.6;margin:0}
+#start button{background:#ffd23f;color:#000;border:0;font-weight:700;font-size:20px;padding:14px 36px}
+#msg{color:#ff7a59;min-height:1.2em}
+#glass{display:none;flex:1;min-height:0}#glass svg{width:100%;height:100%;display:block}
+body.g #glass{display:block}body.g #panel{display:none}body.g::before{display:none}
+#panel{position:relative}
+.ib{position:absolute;top:50%;width:42px;height:42px;margin:-21px 0 0 -21px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#5a5f65,#1b1d1f);border:1px solid #000;box-shadow:0 3px 6px rgba(0,0,0,.6),inset 0 1px 1px rgba(255,255,255,.25);z-index:5}
+#mode{left:33.333%}#zero{left:66.667%}
+#ver{position:absolute;left:66.667%;top:calc(50% + 28px);transform:translateX(-50%);font-size:9px;color:#d5d9dc;z-index:5}
+body.g{background:#08090a}#glass{position:relative;container-type:size}#gw{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100cqw,calc(100cqh*1.8333));aspect-ratio:1100/600}#gw svg{width:100%;height:100%;display:block}#gmapw{--s:.6;display:none;position:absolute;left:8.1818%;top:6.6667%;width:83.636%;height:73.833%;overflow:hidden;border-radius:14px;background:#000}#gmapw.on{display:block}#gmapf{position:absolute;left:0;top:0;width:calc(100% / var(--s));height:calc(100% / var(--s));border:0;transform:scale(var(--s));transform-origin:0 0}.sk{cursor:pointer}.sk:active{opacity:.55}
+@media (orientation:portrait){#panel{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,1fr)}#mode{left:50%;top:33.333%}#zero{left:50%;top:66.667%}#ver{left:50%;top:calc(66.667% + 28px)}}
+.ib.fl{background:radial-gradient(circle at 35% 30%,#3fcf5a,#145a22)}#toast{position:fixed;left:50%;bottom:9%;transform:translateX(-50%);background:rgba(0,0,0,.8);color:#fff;padding:8px 16px;border-radius:20px;font-size:14px;z-index:20;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}#toast.on{opacity:1}
+body.n::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:6;background:rgba(60,28,0,.5)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<linearGradient id="bz" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7a7d82"/><stop offset=".45" stop-color="#18191b"/><stop offset="1" stop-color="#55585d"/></linearGradient>
+<linearGradient id="bz2" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#5a5d61"/><stop offset=".5" stop-color="#1e2022"/><stop offset="1" stop-color="#43464a"/></linearGradient>
+<radialGradient id="fc" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#1d1e21"/><stop offset="1" stop-color="#050505"/></radialGradient>
+<radialGradient id="vg" cx=".5" cy=".5" r=".5"><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></radialGradient>
+<linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<radialGradient id="sc" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#9a9da2"/><stop offset="1" stop-color="#26282b"/></radialGradient>
+<linearGradient id="sky" gradientUnits="userSpaceOnUse" x1="0" y1="-120" x2="0" y2="0"><stop offset="0" stop-color="#1c64b0"/><stop offset="1" stop-color="#86cdf7"/></linearGradient>
+<linearGradient id="gnd" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="120"><stop offset="0" stop-color="#b07a3e"/><stop offset="1" stop-color="#46290f"/></linearGradient>
+<filter id="ns" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="2" dy="4" stdDeviation="2.2" flood-color="#000" flood-opacity=".65"/></filter>
+</defs></svg>
+<div id="start">
+ <h1>車載飛機儀錶板</h1>
+ <p>把 iPhone 固定喺車上，螢幕朝向司機。撳「開始」後允許動作感應器同定位。首次請停喺平地，再撳「歸零」。</p>
+ <button id="go">開始</button><div id="msg"></div>
+</div>
+<div id="panel">
+ <div class="d" id="d1"></div><div class="d" id="d2"></div><div class="d" id="d3"></div>
+ <div class="d" id="d4"></div><div class="d" id="d5"></div><div class="d" id="d6"></div>
+<button class="ib" id="mode"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#e8eaec" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/></svg></button><button class="ib" id="zero"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#e8eaec" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/></svg></button><span id="ver"></span>
+</div>
+<div id="glass"></div>
+<div id="toast"></div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id), D=Math.PI/180;
+let mode="steam",off={p:0,r:0},cur={p:0,r:0},sm={p:0,r:0},rollSign=1,mph=false;
+let GL=[],FG=[],t0=-1e9,lastFix=0,ds=0,da=0,dv=0,gotOri=false,lastSv=0,cmp=null,calOff=0,calSet=false,mv=false,hdgT=null,hdg=0,spd=0,altM=null,vsMs=0,vsS=0,U=[0,1,0],R={};
+try{const s=JSON.parse(localStorage.getItem('pfd2')||'{}');if(s.off)off=s.off;if(s.mode)mode=s.mode;if(s.cal!=null){calOff=s.cal;calSet=true;if(Date.now()-lastSv>5000){lastSv=Date.now();save()}}}catch(e){}
+const save=()=>{try{localStorage.setItem('pfd2',JSON.stringify({off,mode,cal:calSet?calOff:null}))}catch(e){}};
+
+const P=(a,r)=>[r*Math.sin(a*D),-r*Math.cos(a*D)];
+const tk=(a,r1,r2,w,c='#fff')=>`<line x1="0" y1="${-r1}" x2="0" y2="${-r2}" transform="rotate(${a})" stroke="${c}" stroke-width="${w}"/>`;
+const tx=(x,y,s,z,c='#fff',w='400')=>`<text x="${x}" y="${y}" font-size="${z}" fill="${c}" font-weight="${w}" text-anchor="middle" dominant-baseline="central" font-family="Arial Narrow,Arial,sans-serif">${s}</text>`;
+const tp=(a,r,s,z,c,w)=>{const [x,y]=P(a,r);return tx(x.toFixed(1),y.toFixed(1),s,z,c,w)};
+const arc=(r,a0,a1,c,w)=>{const [x0,y0]=P(a0,r),[x1,y1]=P(a1,r);return `<path d="M${x0} ${y0} A${r} ${r} 0 ${a1-a0>180?1:0} 1 ${x1} ${y1}" fill="none" stroke="${c}" stroke-width="${w}"/>`};
+const scr=(x,y)=>`<circle cx="${x}" cy="${y}" r="5" fill="url(#sc)" stroke="#111"/><path d="M-3.2 0H3.2" transform="translate(${x} ${y}) rotate(${(x*7+y*3)%90})" stroke="#111" stroke-width="1.3"/>`;
+const dial=(i)=>`<svg viewBox="-116 -116 232 232"><circle r="104" fill="url(#bz)"/><circle r="100" fill="url(#bz2)" stroke="#000" stroke-width="1.5"/><circle r="94" fill="#000"/>${[[-1,-1],[1,-1],[-1,1],[1,1]].map(([x,y])=>scr(x*100,y*100)).join('')}<circle r="92" fill="url(#fc)"/>${i}<circle r="92" fill="url(#vg)"/><path class="gl" d="M-80 -38 A88 88 0 0 1 80 -38 Q0 -78 -80 -38Z" fill="url(#gl)"/><g class="fg" style="display:none"><path d="M-27 -66h54v20h-54z" fill="#d11" stroke="#fff" stroke-width="1.5"/>${tx(0,-56,'OFF',12,'#fff','700')}</g><circle r="92" fill="none" stroke="#fff" stroke-opacity=".12"/></svg>`;
+
+function build(){
+ // 1 airspeed
+ const mx=mph?120:200, an=v=>-135+270*v/mx; let h='';
+ h+=arc(94,an(mx*.1),an(mx*.55),'#2fb344',4)+arc(94,an(mx*.55),an(mx*.65),'#ffd23f',4)+tk(an(mx*.65),98,86,3,'#e5342c');
+ for(let v=0;v<=mx;v+=5){const m=v%10===0;h+=tk(an(v),90,m?78:84,m?2:1)}
+ for(let v=20;v<=mx;v+=20)h+=tp(an(v),62,v,14);
+ h+=tx(0,24,'AIRSPEED',8,'#ffd23f')+tx(0,35,mph?'MPH':'KM/H',8,'#ffd23f')+`<text id="asd" x="0" y="52" font-size="14" fill="#fff" text-anchor="middle" dominant-baseline="central" font-family="Arial">0</text>`;
+ h+=`<g id="asn"><path d="M-3 14 L-2 0 L0 -80 L2 0 L3 14Z" fill="#fff"/></g><circle r="6" fill="#ddd"/>`;
+ $('d1').innerHTML=dial(h);
+ // 2 attitude
+ const K=2.4; h='<defs><clipPath id="cl"><circle r="82"/></clipPath></defs><g clip-path="url(#cl)"><g id="hz"><rect x="-300" y="-300" width="600" height="300" fill="url(#sky)"/><rect x="-300" y="0" width="600" height="300" fill="url(#gnd)"/><line x1="-300" x2="300" y1="0" y2="0" stroke="#fff" stroke-width="1.5"/>';
+ for(let a=-30;a<=30;a+=5){if(!a)continue;const y=-a*K,w=a%10?7:15;h+=`<line x1="${-w}" x2="${w}" y1="${y}" y2="${y}" stroke="#fff" stroke-width="1"/>`;if(a%10===0)h+=tx(w+9,y,Math.abs(a),7)+tx(-w-9,y,Math.abs(a),7)}
+ h+='</g></g><g id="rl">';
+ [-60,-45,-30,-20,-10,0,10,20,30,45,60].forEach(a=>h+=tk(a,84,a%30===0?96:91,2));
+ h+=arc(86,-60,60,'#fff',1)+'</g><polygon points="0,-83 -6,-95 6,-95" fill="#ffd23f"/><path d="M-62 0 H-26 V10 M62 0 H26 V10" stroke="#ffd23f" stroke-width="5" fill="none" stroke-linejoin="round"/><rect x="-4" y="-4" width="8" height="8" fill="#ffd23f"/>';
+ h+='<g id="cage" class="sk"><circle cy="96" r="8" fill="url(#sc)" stroke="#000"/></g>';$('d2').innerHTML=dial(h);$('cage').onclick=()=>$('zero').click();
+ // 3 altimeter
+ h='';for(let i=0;i<50;i++){const m=i%5===0;h+=tk(i*7.2,90,m?78:84,m?2.5:1)}
+ for(let i=0;i<10;i++)h+=tp(i*36,64,i,22,'#fff','700');
+ h+=tx(0,-30,'ALT',9)+tx(0,32,mph?'FT':'M',9,'#ffd23f')+`<text id="ald" x="0" y="48" font-size="13" fill="#fff" text-anchor="middle" dominant-baseline="central" font-family="Arial">---</text>`;
+ h+=`<g id="ah2"><path d="M-6 0 L0 -50 L6 0Z" fill="#fff"/></g><g id="ah1"><path d="M-3 14 L-2 0 L0 -84 L2 0 L3 14Z" fill="#fff"/></g><circle r="6" fill="#ccc"/>`;
+ $('d3').innerHTML=dial(h);
+ // 4 aviation clock
+ h='';for(let i=0;i<60;i++){const m=i%5===0;h+=tk(i*6,90,m?76:84,m?3.2:1.2)}
+ for(let i=1;i<=12;i++)h+=tp(i*30,62,i,22,'#fff','700');
+ h+=tx(0,-28,'CLOCK',8,'#ffd23f')+`<text id="cd" x="0" y="36" font-size="12" fill="#ffd23f" text-anchor="middle" dominant-baseline="central" font-family="Arial">--:--:--</text>`;
+ h+=`<g id="ch"><path d="M-5.5 10 L-4 0 L0 -46 L4 0 L5.5 10Z" fill="#fff"/></g><g id="cm"><path d="M-4 12 L-2.8 0 L0 -76 L2.8 0 L4 12Z" fill="#fff"/></g><g id="cs"><path d="M0 26 V-82" stroke="#ff9f1c" stroke-width="2"/><rect x="-3" y="14" width="6" height="12" fill="#ff9f1c"/><circle cy="-66" r="4" fill="none" stroke="#ff9f1c" stroke-width="2"/></g><circle r="5" fill="#ccc"/>`;
+ $('d4').innerHTML=dial(h);
+ // 5 heading
+ h='<g id="hic">';for(let a=0;a<360;a+=5){const m=a%10===0;h+=tk(a,90,m?78:84,m?2:1)}
+ const L={0:'N',30:'3',60:'6',90:'E',120:'12',150:'15',180:'S',210:'21',240:'24',270:'W',300:'30',330:'33'};
+ for(let a=0;a<360;a+=30)h+=`<g transform="rotate(${a})">${tx(0,-66,L[a],a%90?15:19,'#fff','700')}</g>`;
+ h+='</g><path d="M0 -32 L4 -12 L32 6 L32 13 L4 7 L3 24 L13 31 L13 35 L0 32 L-13 35 L-13 31 L-3 24 L-4 7 L-32 13 L-32 6 L-4 -12Z" fill="#fff"/><path d="M0 -95 V-80" stroke="#ffd23f" stroke-width="4"/>';
+ h+=`<text id="hid" x="0" y="58" font-size="12" fill="#ffd23f" text-anchor="middle" font-family="Arial">---</text>`;
+ $('d5').innerHTML=dial(h);
+ // 6 vertical speed
+ const vm=mph?2:5, va=v=>270+v/vm*165; h='';
+ const st=mph?.1:.25;
+ for(let v=-vm;v<=vm+1e-6;v+=st){const m=Math.abs(v/(mph?.5:1)-Math.round(v/(mph?.5:1)))<1e-6;h+=tk(va(v),90,m?76:84,m?2:1)}
+ for(let v=(mph?.5:1);v<=vm+1e-6;v+=(mph?.5:1)){const s=mph?(v%1?'.5':v/1):v;h+=tp(va(v),63,mph&&v%1?'.5':(mph?v:v),15)+tp(va(-v),63,mph&&v%1?'.5':(mph?v:v),15)}
+ h+=tx(-62,-22,'UP',9)+tx(-62,24,'DN',9)+tx(18,-30,'VERTICAL SPEED',7)+tx(18,-20,mph?'1000 FT PER MIN':'M/S',7);
+ h+=`<g id="vsn"><path d="M-3 14 L-2 0 L0 -80 L2 0 L3 14Z" fill="#fff"/></g><circle r="6" fill="#ccc"/>`;
+ $('d6').innerHTML=dial(h);
+ ['asn','asd','hz','rl','ah1','ah2','ald','ch','cm','cs','cd','hic','hid','vsn'].forEach(k=>R[k]=$(k));GL=[...document.querySelectorAll('#panel .gl')];FG=['d1','d3','d6','d2','d5'].map(i=>document.querySelector('#'+i+' .fg'));
+ ['asn','ah1','ah2','vsn','ch','cm','cs'].forEach(k=>{const g=R[k],w=document.createElementNS('http://www.w3.org/2000/svg','g');w.setAttribute('filter','url(#ns)');g.parentNode.insertBefore(w,g);w.appendChild(g)});
+}
+
+const G={},VER="v1.6";
+function buildG(){
+ const T=(x,y,t,z,c='#fff',a='middle',id='')=>`<text ${id?`id="${id}" `:''}x="${x}" y="${y}" font-size="${z}" fill="${c}" text-anchor="${a}" dominant-baseline="central" font-family="Menlo,Consolas,monospace" font-weight="700">${t}</text>`;
+ let h='<defs><linearGradient id="gsk" gradientUnits="userSpaceOnUse" x1="0" y1="-900" x2="0" y2="0"><stop offset="0" stop-color="#0a4cb0"/><stop offset="1" stop-color="#3b9fe9"/></linearGradient><linearGradient id="ggd" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="900"><stop offset="0" stop-color="#8f5d2c"/><stop offset="1" stop-color="#3a220d"/></linearGradient><clipPath id="gcs"><rect x="-520" y="-190" width="120" height="380"/></clipPath><clipPath id="gca"><rect x="400" y="-190" width="120" height="380"/></clipPath></defs>';
+ h+='<g id="ghz"><rect x="-2500" y="-2500" width="5000" height="2500" fill="url(#gsk)"/><rect x="-2500" y="0" width="5000" height="2500" fill="url(#ggd)"/><line x1="-2500" x2="2500" y1="0" y2="0" stroke="#fff" stroke-width="3"/><g stroke="#fff" stroke-width="3">';
+ for(let a=-30;a<=30;a+=5){if(!a)continue;const y=-a*8,w=a%10?45:95;h+=`<line x1="${-w}" x2="${w}" y1="${y}" y2="${y}"/>`;if(a%10===0)h+=T(-w-26,y,Math.abs(a),22)+T(w+26,y,Math.abs(a),22)}
+ h+='</g></g>';
+ [-60,-45,-30,-20,-10,0,10,20,30,45,60].forEach(a=>h+=`<line y1="-200" y2="${a%30===0?-224:-214}" transform="rotate(${a})" stroke="#fff" stroke-width="3"/>`);
+ h+='<g id="grl"><polygon points="0,-198 -11,-176 11,-176" fill="#ffd23f"/></g><path d="M-190 0 H-85 V26 M190 0 H85 V26" stroke="#ffd23f" stroke-width="12" fill="none" stroke-linejoin="round"/><rect x="-10" y="-10" width="20" height="20" fill="#ffd23f"/>';
+ h+='<rect x="-520" y="-190" width="120" height="380" fill="#000" fill-opacity=".55" stroke="#fff" stroke-width="2"/><g clip-path="url(#gcs)"><g id="gsp"><rect x="-404" y="-242" width="6" height="198" fill="#2fb344"/><rect x="-404" y="-286" width="6" height="44" fill="#ffd23f"/><rect x="-404" y="-660" width="6" height="374" fill="#e5342c"/>';
+ for(let v=0;v<=300;v+=10){const y=-v*2.2,m=v%20===0;h+=`<line x1="-400" x2="${m?-420:-412}" y1="${y}" y2="${y}" stroke="#fff" stroke-width="3"/>`+(m?T(-428,y,v,24,'#fff','end'):'')}
+ h+='</g></g><path d="M-530 -28 H-420 V-14 L-400 0 L-420 14 V28 H-530Z" fill="#000" stroke="#fff" stroke-width="2"/>'+T(-436,0,'0',38,'#fff','end','gsv')+T(-460,-208,'KM/H',20,'#0ff')+T(-460,206,'GS',20,'#0ff');
+ h+='<rect x="400" y="-190" width="120" height="380" fill="#000" fill-opacity=".55" stroke="#fff" stroke-width="2"/><g clip-path="url(#gca)"><g id="gap">';
+ for(let m=0;m<=3000;m+=10){const y=-m*2.2,k=m%20===0;h+=`<line x1="400" x2="${k?420:412}" y1="${y}" y2="${y}" stroke="#fff" stroke-width="3"/>`+(k?T(428,y,m,22,'#fff','start'):'')}
+ h+='</g></g><path d="M530 -28 H420 V-14 L400 0 L420 14 V28 H530Z" fill="#000" stroke="#fff" stroke-width="2"/>'+T(436,0,'---',34,'#fff','start','gav')+T(460,-208,'VS 0.0',22,'#ff4df0','middle','gvs')+T(460,206,'ALT M',20,'#0ff');
+ h+='<g transform="translate(0 330)"><circle r="210" fill="#000" fill-opacity=".6" stroke="#fff" stroke-width="3"/><g id="ghd">';
+ for(let a=0;a<360;a+=5){const m=a%10===0;h+=`<line y1="-210" y2="${m?-190:-198}" transform="rotate(${a})" stroke="#fff" stroke-width="${m?3:2}"/>`}
+ const L={0:'N',90:'E',180:'S',270:'W'};
+ for(let a=0;a<360;a+=30)h+=`<g transform="rotate(${a})">${T(0,-165,L[a]||a/10,a%90?24:30,L[a]?'#ffd23f':'#fff')}</g>`;
+ h+='</g></g><polygon points="0,122 -12,100 12,100" fill="#ffd23f"/><rect x="-55" y="66" width="110" height="36" fill="#000" stroke="#fff" stroke-width="2"/>'+T(0,84,'---',28,'#fff','middle','ghv');
+ h+='<g stroke="#fff" stroke-width="2">'+[-3,-2,-1,0,1,2,3].map(v=>`<line x1="530" x2="${v?542:550}" y1="${-v*45}" y2="${-v*45}"/>`).join('')+'</g><polygon id="gvp" points="528,0 542,-8 542,8" fill="#ff4df0"/>';
+ h+='<rect x="-560" y="-270" width="1120" height="38" fill="#000" fill-opacity="1"/>'+T(-440,-251,'GS 0 KM/H',22,'#0f0','middle','gt1')+T(0,-251,'TRK ---',22,'#ff4df0','middle','gt2')+T(440,-251,'LCL --:--:--',22,'#fff','middle','gt3');
+  const kn=(cx,cy,id,ic)=>`<g id="${id}" class="sk"><circle cx="${cx}" cy="${cy}" r="28" fill="url(#gkn)" stroke="#000" stroke-width="2"/><g transform="translate(${cx-14} ${cy-14}) scale(1.17)" fill="none" stroke="#e8eaec" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${ic}"/></g></g>`;
+ const lb=['','INSET','','','OBS','CDI','','XPDR','','TMR/REF','NRST','MAP'];
+ let k='';lb.forEach((t,i)=>{const x=86+i*78;k+=`<g class="sk"${i===11?' id="gkmap"':''}><rect x="${x}" y="516" width="70" height="56" rx="8" fill="url(#gkn)" stroke="#000" stroke-width="2"/><path d="M${x+22} ${554} L${x+35} ${532} L${x+48} ${554}Z" fill="#c9cdd1"/>${T(x+35,504,t,12,'#aeb3b8')}</g>`});
+ const dev='<defs><linearGradient id="gpl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c2e31"/><stop offset="1" stop-color="#111213"/></linearGradient><radialGradient id="gkn" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#6a6e73"/><stop offset="1" stop-color="#1a1b1d"/></radialGradient><clipPath id="gscr"><rect x="90" y="40" width="920" height="443" rx="16"/></clipPath></defs>'
+ +'<rect x="2" y="2" width="1096" height="596" rx="30" fill="url(#gpl)" stroke="#3a3c40" stroke-width="3"/><rect x="80" y="30" width="940" height="463" rx="22" fill="#000" stroke="#44474b" stroke-width="2"/>'
+ +T(550,16,'CAR  PFD',13,'#80868c')
+ +'<g clip-path="url(#gscr)"><svg x="90" y="40" width="920" height="443" viewBox="-560 -270 1120 540" preserveAspectRatio="xMidYMid meet">'+h+'</svg></g>'
+ +'<path d="M90 40 H1010 V200 Q550 260 90 170Z" fill="#fff" fill-opacity=".05" clip-path="url(#gscr)"/>'
+ +kn(44,150,'gkm','M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4')+kn(1056,150,'gkr','M4 12a8 8 0 1 0 3-6.2M4 4v4h4')
+ +'<circle cx="44" cy="250" r="14" fill="url(#gkn)" stroke="#000"/><circle cx="1056" cy="250" r="14" fill="url(#gkn)" stroke="#000"/>'
+ +T(1056,200,VER,13,'#9aa0a6')+k;
+ $('glass').innerHTML='<div id="gw"><svg viewBox="0 0 1100 600" preserveAspectRatio="xMidYMid meet">'+dev+'</svg><div id="gmapw"><iframe id="gmapf" title="map" allow="geolocation" referrerpolicy="no-referrer-when-downgrade"></iframe></div></div>';
+ let loaded=false;$('gkmap').onclick=()=>{const f=$('gmapf'),w=$('gmapw'),on=!w.classList.contains('on');if(on&&!loaded){f.src='https://cokcok1.github.io/map/';loaded=true}w.classList.toggle('on',on);$('gkmap').querySelector('path').setAttribute('fill',on?'#0ff':'#c9cdd1')};
+ $('gkm').onclick=()=>$('mode').click();bindReset($('gkr'));
+ [['hz','ghz'],['rl','grl'],['sp','gsp'],['sv','gsv'],['ap','gap'],['av','gav'],['hd','ghd'],['hv','ghv'],['vs','gvs'],['t1','gt1'],['t2','gt2'],['t3','gt3'],['vp','gvp']].forEach(([k,i])=>G[k]=$(i));
+}
+function renderG(){
+ const p=sm.p-off.p,r=sm.r-off.r,z=v=>String(v).padStart(2,'0'),hs=hdgT==null?'---':String(Math.round(hdg)%360).padStart(3,'0');
+ G.hz.setAttribute('transform',`rotate(${-r}) translate(0 ${p*8})`);G.rl.setAttribute('transform',`rotate(${-r})`);
+ G.sp.setAttribute('transform',`translate(0 ${spd*2.2})`);G.sv.textContent=Math.round(spd);
+ G.ap.setAttribute('transform',`translate(0 ${(altM||0)*2.2})`);G.av.textContent=altM==null?'---':Math.round(altM);
+ G.hd.setAttribute('transform',`rotate(${-hdg})`);G.hv.textContent=hs+'°';
+ G.vs.textContent='VS '+(vsd()>=0?'+':'')+vsd().toFixed(1);
+ const ok=Date.now()-lastFix<6000;G.t1.textContent=ok?'GS '+Math.round(spd)+' KM/H':'GPS 無訊號';G.t1.setAttribute('fill',ok?'#0f0':'#f33');G.vp.setAttribute('transform','translate(0 '+(-Math.max(-3,Math.min(3,vsd()))*45)+')');G.t2.textContent='TRK '+hs+'°';
+ const n=new Date();G.t3.textContent='LCL '+z(n.getHours())+':'+z(n.getMinutes())+':'+z(n.getSeconds());
+}
+function setMode(m){mode=m;document.body.classList.toggle('g',m==='glass');save()}
+
+function render(){
+ sm.p+=(cur.p-sm.p)*.25;sm.r+=(cur.r-sm.r)*.25;
+ const p=sm.p-off.p,r=(sm.r-off.r)*rollSign;
+ R.hz.setAttribute('transform',`rotate(${-r}) translate(0 ${p*2.4})`);
+ R.rl.setAttribute('transform',`rotate(${-r})`);
+ const gps=Date.now()-lastFix<6000,rr=sm.r-off.r;
+ GL.forEach(e=>e.setAttribute('transform','translate('+Math.max(-12,Math.min(12,rr*.4))+' 0)'));
+ [!gps,!gps,!gps,!gotOri,hdgT==null].forEach((b,i)=>{if(FG[i])FG[i].style.display=b?'':'none'});
+ const ph=Math.min(1,(performance.now()-t0)/2200),sw=ph<1?Math.sin(ph*Math.PI):0,mx=mph?120:200;
+ ds+=((spd*(mph?.621371:1)*(1-sw)+sw*mx)-ds)*.18;const sv=ds;
+ R.asn.setAttribute('transform',`rotate(${-135+270*Math.min(sv,mx)/mx})`);R.asd.textContent=Math.round(sv);
+ da+=(((altM==null?0:altM*(mph?3.28084:1))*(1-sw)+sw*4500)-da)*.18;const al=da;
+ R.ah1.setAttribute('transform',`rotate(${360*(((al%1000)+1000)%1000)/1000})`);
+ R.ah2.setAttribute('transform',`rotate(${360*(((al%10000)+10000)%10000)/10000})`);
+ R.ald.textContent=altM==null?'---':Math.round(al);
+ const n=new Date(),sc=n.getSeconds()+n.getMilliseconds()/1000,mn=n.getMinutes()+sc/60,hr=(n.getHours()%12)+mn/60,z=v=>String(v).padStart(2,'0');
+ R.ch.setAttribute('transform',`rotate(${hr*30})`);R.cm.setAttribute('transform',`rotate(${mn*6})`);R.cs.setAttribute('transform',`rotate(${sc*6})`);
+ R.cd.textContent=z(n.getHours())+':'+z(n.getMinutes())+':'+z(n.getSeconds());
+ if(hdgT!=null){const d=((hdgT-hdg+540)%360)-180;hdg=(hdg+d*.2+360)%360}
+ R.hic.setAttribute('transform',`rotate(${-hdg})`);
+ R.hid.textContent=hdgT==null?'---':String(Math.round(hdg)%360).padStart(3,'0')+'°';
+ vsS+=(vsMs-vsS)*.1;const vm=mph?2:5,vv0=mph?vsd()*196.85/1000:vsd();dv+=((vv0*(1-sw)+sw*vm*.8)-dv)*.2;const vv=dv;
+ R.vsn.setAttribute('transform',`rotate(${270+Math.max(-vm,Math.min(vm,vv))/vm*165})`);
+ if(mode==="glass")renderG();
+ requestAnimationFrame(render);
+}
+
+function onOri(e){
+ if(e.beta==null||e.gamma==null)return;gotOri=true;
+ const b=e.beta*D,g=e.gamma*D;
+ U=[-Math.cos(b)*Math.sin(g),Math.sin(b),Math.cos(b)*Math.cos(g)];
+ const ang=(screen.orientation&&screen.orientation.angle!=null)?screen.orientation.angle:(window.orientation||0),t=ang*D;
+ const rt=[Math.cos(t),-Math.sin(t),0];
+ cur.p=Math.asin(Math.max(-1,Math.min(1,-U[2])))/D;
+ cur.r=Math.asin(Math.max(-1,Math.min(1,U[0]*rt[0]+U[1]*rt[1])))/D;
+ if(e.webkitCompassHeading!=null){cmp=e.webkitCompassHeading;if(!mv)hdgT=(cmp+calOff+360)%360}
+}
+let lastA=null,lastT=0;
+function onPos(p){lastFix=Date.now();
+ const c=p.coords;
+ if(c.speed!=null&&c.speed>=0)spd=c.speed*3.6;
+ if(c.altitude!=null){altM=c.altitude;const n=p.timestamp/1000;
+  if(lastA!=null&&n>lastT)vsMs+=(((c.altitude-lastA)/(n-lastT))-vsMs)*.12;lastA=c.altitude;lastT=n}
+ mv=c.speed!=null&&c.speed>=2.5;if(c.speed!=null&&c.speed<0.8)vsMs=0;
+ if(mv&&c.heading!=null&&!isNaN(c.heading)){hdgT=c.heading;if(cmp!=null){const d=((c.heading-cmp+540)%360)-180;calOff=calSet?calOff+(d-calOff)*.2:d;calSet=true}}
+}
+const vsd=()=>Math.abs(vsS)<0.3?0:vsS;
+let tt;function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),1600)}
+function doZero(){
+ if(!gotOri){toast('未收到動作感應器數據，請先撳「開始」並允許');return}
+ off={p:cur.p,r:cur.r};vsMs=0;vsS=0;lastA=null;save();toast('已歸零');
+ const z=$('zero');z.classList.add('fl');setTimeout(()=>z.classList.remove('fl'),350)}
+function bindReset(el){let t=null,lg=false;
+ el.addEventListener('pointerdown',()=>{lg=false;t=setTimeout(()=>{lg=true;calSet=false;calOff=0;save();toast('指南針已重設，行車時會自動重新校正')},900)});
+ const end=()=>clearTimeout(t);['pointerup','pointerleave','pointercancel'].forEach(n=>el.addEventListener(n,end));
+ el.addEventListener('click',()=>{if(lg){lg=false;return}doZero()})}
+bindReset($('zero'));
+
+async function start(){
+ const m=$('msg');m.textContent='';
+ try{
+  const rq=[];
+  if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission)rq.push(DeviceOrientationEvent.requestPermission());
+  const res=await Promise.all(rq);
+  if(res.some(x=>x!=='granted')){m.textContent='未允許動作感應器。請到 設定 > Safari > 動作與方向取用權 開啟。';return}
+  window.addEventListener('deviceorientation',onOri,true);
+  if(navigator.geolocation)navigator.geolocation.watchPosition(onPos,er=>{m.textContent='定位失敗：'+er.message},{enableHighAccuracy:true,maximumAge:0,timeout:20000});
+  const wl=async()=>{try{await navigator.wakeLock.request('screen')}catch(e){}};wl();
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wl()});
+  $('start').style.display='none';t0=performance.now();
+  requestAnimationFrame(render);
+ }catch(e){m.textContent='無法啟動：'+e.message+'（需要 HTTPS 網址，例如 GitHub Pages）'}
+}
+const nt=()=>{const d=new Date(),m=d.getMonth(),h=d.getHours()+d.getMinutes()/60,su=m>=4&&m<=8,a=su?21.5:17,b=su?5.5:8;document.body.classList.toggle('n',h>=a||h<b)};nt();setInterval(nt,60000);build();buildG();$('ver').textContent=VER;$('mode').onclick=()=>setMode(mode==='glass'?'steam':'glass');setMode(mode);
+$('go').onclick=start;
+})();
+</script>
+</body>
+</html>
